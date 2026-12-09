@@ -537,3 +537,49 @@
     cluster standard errors when questions come in related groups, to reduce variance by resampling answers
     and using next-token probabilities, to compare two models with question-level paired differences, and to
     use power analysis. Section 2, eq. 2: for right-or-wrong scores the standard error is sqrt(p(1 - p) / n).
+
+- key: shah2024-fa3
+  title: "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision"
+  authors: [Jay Shah, Ganesh Bikshandi, Ying Zhang, Vijay Thakkar, Pradeep Ramani, Tri Dao]
+  year: 2024
+  url: https://arxiv.org/abs/2407.08608
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF (v2). Section 2.2, Table 1, H100 SXM5: global memory 80 GiB at 3.35 TB/s; L2 50 MiB at 12 TB/s;
+    shared memory 228 KiB per SM, 31 TB/s per GPU; registers 256 KiB per SM. Footnote 4: shared memory bandwidth
+    taken as 128 bytes per clock per SM times 132 SMs at a boost clock of 1830 MHz. Threads are grouped in warps
+    of 32, warpgroups of 4 warps, thread blocks and clusters. Section 3.1: H100 SXM5 has 989 TFLOPS of FP16
+    matmul but only 3.9 TFLOPS of special functions such as exponential. Abstract: FlashAttention-3 reaches up
+    to 740 TFLOPs/s in FP16, 75% utilisation.
+
+- key: dao2022-flashattention
+  title: "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+  authors: [Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, Christopher Ré]
+  publisher: NeurIPS 2022
+  year: 2022
+  url: https://arxiv.org/abs/2205.14135
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Figure 1: memory hierarchy with SRAM at 19 TB/s (20 MB) and HBM at 1.5 TB/s (40 GB) for an A100.
+    Section 2.1: A100 has 40 to 80 GB of HBM at 1.5 to 2.0 TB/s and 192 KB of on-chip SRAM on each of 108
+    streaming multiprocessors at about 19 TB/s; operations are compute-bound or memory-bound by arithmetic
+    intensity; elementwise and reduction operations such as softmax are memory-bound; kernel fusion loads an
+    input from HBM once for several operations. The method computes exact attention in blocks held in SRAM.
+
+- key: nvidia-hopper-tuning
+  title: NVIDIA Hopper Tuning Guide
+  publisher: NVIDIA (CUDA documentation)
+  year: 2026
+  url: https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html
+  kind: docs
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the page. Section 1.4.1.1: shared memory capacity per SM is 228 KB on compute capability 9.0 (H100),
+    up 39% from A100's 164 KB. Section 1.4.1.2: the Tensor Memory Accelerator copies data between global and
+    shared memory asynchronously. Section 1.4.2.1: HBM3 supports up to 3 TB/s, a 93% increase over 1.55 TB/s on
+    A100-40GB; capacity up to 80 GB. Section 1.4.2.2: L2 cache grows from 40 MB on A100 to 50 MB on H100.

@@ -326,3 +326,12 @@ tr.dropped th, tr.dropped td { color: var(--muted); text-decoration: line-throug
 .noise-chart .tick { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
 .noise-a { fill: none; stroke: var(--accent); stroke-width: 2; }
 .noise-b { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 3; }
+
+/* roofline */
+.roof-chart { width: 100%; height: auto; display: block; margin: 0.5rem 0; }
+.roof-chart .grid { stroke: var(--line); }
+.roof-chart .tick { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
+.roof { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.ridge { stroke: var(--muted); stroke-dasharray: 4 3; }
+.roof-memory { fill: var(--amber); }
+.roof-compute { fill: var(--green); }

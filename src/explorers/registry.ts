@@ -357,6 +357,31 @@ const evalnoise: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- roofline
+const rooflineGpu = {
+  label: 'H100 SXM',
+  bandwidthTBs: { value: 3.35, cite: 'nvidia-h100-page' },
+  formats: {
+    bf16: { label: 'BF16, dense', bytes: 2, peakTflops: { value: 989, cite: 'shah2024-fa3' } },
+    fp8: { label: 'FP8, dense', bytes: 1, peakTflops: { value: 1979, cite: 'derived' } }, // half the page's 3,958 with sparsity
+    fp32: { label: 'FP32, no tensor cores', bytes: 4, peakTflops: { value: 67, cite: 'nvidia-h100-page' } },
+  },
+};
+const rooflineExplorer: ExplorerDef<any> = {
+  title: 'The roofline: arithmetic or memory?',
+  chapter: 'gpu',
+  summary: 'Pick an operation and its size. The roofline shows whether the GPU will be waiting on arithmetic or on memory, and a lower bound on how long the operation takes.',
+  leavesOut:
+    'Both roofs are peak figures that real code does not reach: well-tuned large matrix multiplies get perhaps three quarters of peak, and memory rarely streams at full bandwidth. Memory traffic here assumes each matrix is read or written exactly once, which good kernels approach by reusing tiles from on-chip memory. Caches, kernel launch time and clock speed changes under load are ignored.',
+  presets: {
+    default: { label: 'A training matmul', caption: 'A large matrix multiply, as in training with thousands of tokens at once, does hundreds of operations per byte and is limited by arithmetic.', params: { gpu: rooflineGpu, op: 'matmul', M: 8192, N: 4096, K: 4096, fmt: 'bf16' } },
+    decode: { label: 'Generating for one user', caption: 'Generating one token multiplies a single row by each weight matrix. About one operation per byte: the GPU spends nearly all its time waiting for memory.', params: { gpu: rooflineGpu, op: 'matmul', M: 1, N: 4096, K: 4096, fmt: 'bf16' } },
+    batch: { label: 'Sixty-four users', caption: 'Batching many users shares each read of the weights, raising the intensity in proportion, but it is still below the ridge.', params: { gpu: rooflineGpu, op: 'matmul', M: 64, N: 4096, K: 4096, fmt: 'bf16' } },
+    elementwise: { label: 'Adding two arrays', caption: 'Elementwise operations, such as adding a residual, do one operation per element and can never use the arithmetic units fully.', params: { gpu: rooflineGpu, op: 'elementwise', M: 4096, N: 4096, K: 1, fmt: 'bf16' } },
+    fp8: { label: 'The same in FP8', caption: 'Halving the bytes per number doubles the intensity. But FP8 also doubles the peak, so the ridge point moves right by the same factor, and the operation sits in the same place relative to it.', params: { gpu: rooflineGpu, op: 'matmul', M: 8192, N: 4096, K: 4096, fmt: 'fp8' } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
@@ -368,6 +393,7 @@ export const explorers: Record<string, ExplorerDef<any>> = {
   scaling,
   preference,
   evalnoise,
+  roofline: rooflineExplorer,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

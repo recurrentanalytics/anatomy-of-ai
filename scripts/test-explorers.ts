@@ -173,3 +173,19 @@ console.log('tokenizer maths: ok');
   if (Math.abs(passAtK(200, 10, 1) - 0.05) > 1e-12 || Math.abs(passAtK(200, 10, 10) - 0.4085) > 1e-3) fail('pass@k');
   console.log('benchmark noise: ok');
 }
+
+// ---------------------------------------------------------------- roofline
+{
+  const { matmul, roofline } = await import('../src/explorers/roofline-core.ts');
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  const peak = 989e12, bw = 3.35e12;
+  const big = roofline(matmul(4096, 4096, 4096, 2), peak, bw);
+  const dec = roofline(matmul(1, 4096, 4096, 2), peak, bw);
+  if (Math.abs(big.I - 4096 / 3) > 1e-6 || big.bound !== 'compute') fail('square matmul intensity is n/3 for 2-byte numbers');
+  if (dec.bound !== 'memory' || Math.abs(dec.I - 1) > 0.01 || Math.abs(dec.t - 4096 * 4096 * 2 / bw) / dec.t > 0.01) fail('decode matvec is memory-bound at about one FLOP per byte');
+  if (Math.abs(big.ridge - 295.2) > 0.1) fail('H100 ridge point');
+  const P: any = explorers.roofline.presets;
+  const at = (id: string) => { const q = P[id].params, f = q.gpu.formats[q.fmt]; const r = roofline(matmul(q.M, q.N, q.K, f.bytes), f.peakTflops.value * 1e12, q.gpu.bandwidthTBs.value * 1e12); return r.I / r.ridge; };
+  if (Math.abs(at('fp8') / at('default') - 1) > 0.01) fail('fp8 doubles intensity and ridge together, as its caption says');
+  console.log('roofline: ok');
+}

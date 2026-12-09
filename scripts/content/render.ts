@@ -40,11 +40,12 @@ export function makeRenderer(hl: Highlighter) {
     html: true,
     typographer: false, // typographer would introduce en and em dashes
     highlight: (code, lang) => {
-      const l = (lang || 'text').split(/\s+/)[0];
+      const raw = (lang || 'text').split(/\s+/)[0];
+      const l = ({ cuda: 'cpp' } as Record<string, string>)[raw] ?? raw;
       try {
         return hl.codeToHtml(code, { lang: l, theme: 'github-dark-high-contrast' });
       } catch {
-        return `<pre><code>${esc(code)}</code></pre>`;
+        return `<pre tabindex="0"><code>${esc(code)}</code></pre>`;
       }
     },
   });

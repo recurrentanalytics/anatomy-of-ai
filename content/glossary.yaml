@@ -524,3 +524,54 @@
     How far a measured average is likely to be from the true one because only a sample was measured. For a score out of n questions near accuracy p it is about the square root of p(1 - p)/n [@miller2024-errorbars].
   see: [benchmark]
   home: evaluation
+
+- id: streaming-multiprocessor
+  term: Streaming multiprocessor
+  aka: [SM]
+  short: >-
+    One of the independent processing blocks a GPU is built from, each with its own arithmetic units, registers and fast on-chip memory. An H100 SXM has 132 [@shah2024-fa3].
+  see: [gpu, warp, shared-memory]
+  home: gpu
+
+- id: warp
+  term: Warp
+  short: >-
+    A group of 32 GPU threads that execute the same instruction together [@shah2024-fa3].
+  see: [streaming-multiprocessor]
+  home: gpu
+
+- id: shared-memory
+  term: Shared memory
+  aka: [SRAM, SMEM]
+  short: >-
+    Small, fast memory on each streaming multiprocessor that a program manages directly, 228 KB per SM on an H100 [@nvidia-hopper-tuning]. Fast kernels keep tiles of data here to avoid re-reading HBM.
+  see: [hbm, kernel-fusion]
+  home: gpu
+
+- id: arithmetic-intensity
+  term: Arithmetic intensity
+  short: >-
+    The number of arithmetic operations an operation performs per byte it moves to or from memory. Low intensity means the operation waits on memory; high intensity means it waits on arithmetic [@dao2022-flashattention].
+  see: [roofline, memory-bound]
+  home: gpu
+
+- id: roofline
+  term: Roofline model
+  short: >-
+    A simple bound on how fast an operation can run: the lesser of the GPU's peak arithmetic rate and its memory bandwidth times the operation's arithmetic intensity.
+  see: [arithmetic-intensity]
+  home: gpu
+
+- id: kernel
+  term: Kernel
+  short: >-
+    A function that runs on the GPU, launched across many threads at once. A model's forward pass is a sequence of kernels, such as matrix multiplies, normalisations and attention.
+  see: [kernel-fusion]
+  home: gpu
+
+- id: kernel-fusion
+  term: Kernel fusion
+  short: >-
+    Combining several operations into one kernel so the data is loaded from memory once instead of once per operation, the usual cure for memory-bound steps [@dao2022-flashattention].
+  see: [kernel, memory-bound]
+  home: gpu
