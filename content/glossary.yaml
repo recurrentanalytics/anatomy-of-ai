@@ -597,3 +597,60 @@
     A saved copy of a training run's full state, weights and optimiser included, so the run can resume after a failure. At scale, writing one can saturate the storage system [@llama3-2024].
   see: [rack]
   home: datacentre
+
+- id: data-parallelism
+  term: Data parallelism
+  short: >-
+    Running a copy of the model on each of many GPUs, giving each copy different data, and averaging their gradients after every step so the copies stay identical.
+  see: [all-reduce, sharding, tensor-parallelism]
+  home: distributed-training
+
+- id: tensor-parallelism
+  term: Tensor parallelism
+  short: >-
+    Splitting each weight matrix of a layer across several GPUs, so they compute one layer together. It needs fast links, because the GPUs exchange results several times per layer.
+  see: [pipeline-parallelism, data-parallelism, nvlink]
+  home: distributed-training
+
+- id: pipeline-parallelism
+  term: Pipeline parallelism
+  short: >-
+    Splitting the stack of layers into stages on different GPUs, and passing micro-batches from stage to stage like an assembly line.
+  see: [pipeline-bubble, micro-batch, tensor-parallelism]
+  home: distributed-training
+
+- id: pipeline-bubble
+  term: Pipeline bubble
+  short: >-
+    The time GPUs in a pipeline sit idle while it fills at the start of a step and drains at the end.
+  see: [pipeline-parallelism, micro-batch]
+  home: distributed-training
+
+- id: micro-batch
+  term: Micro-batch
+  short: >-
+    A small slice of a training batch. Pipelines process a batch as a stream of micro-batches so that several stages can work at once.
+  see: [pipeline-parallelism, pipeline-bubble]
+  home: distributed-training
+
+- id: all-reduce
+  term: All-reduce
+  short: >-
+    A collective operation in which every GPU contributes an array and every GPU ends with the sum of all of them. It is how data-parallel copies average their gradients.
+  see: [data-parallelism, collective]
+  home: distributed-training
+
+- id: collective
+  term: Collective operation
+  short: >-
+    A communication step that a whole group of GPUs takes part in together, such as all-reduce, all-gather or reduce-scatter.
+  see: [all-reduce]
+  home: distributed-training
+
+- id: sharding
+  term: Sharding
+  aka: [ZeRO, FSDP]
+  short: >-
+    Splitting the optimizer state, gradients and possibly weights across data-parallel copies instead of storing a full set on each, and gathering pieces only when needed.
+  see: [data-parallelism, mixed-precision]
+  home: distributed-training

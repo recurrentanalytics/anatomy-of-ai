@@ -25,6 +25,7 @@ const components: Record<string, () => Promise<{ default: ComponentType<Explorer
   evalnoise: () => import('./EvalNoise.tsx'),
   roofline: () => import('./Roofline.tsx'),
   power: () => import('./PowerBudget.tsx'),
+  parallel: () => import('./Parallel.tsx'),
 };
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {

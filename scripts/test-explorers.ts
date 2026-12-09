@@ -201,3 +201,20 @@ console.log('tokenizer maths: ok');
   if (Math.abs(a / 1000 - 1.5) > 0.1 || Math.abs(b / 1000 - 9) > 0.2 || Math.abs(b / a - 6) > 0.1) fail(`overhead about 1.5 MW to 9 MW, sixfold: ${a} ${b}`);
   console.log('power budget: ok');
 }
+
+// ---------------------------------------------------------------- parallelism planner
+{
+  const { plan } = await import('../src/explorers/parallel-core.ts');
+  const P: any = explorers.parallel.presets;
+  const run = (id: string) => { const q = P[id].params; return plan({ params: q.model.params.value, gpus: q.gpus, tp: q.tp, pp: q.pp, v: q.v, shard: q.shard, seqs: q.seqs.value, bytesPerElement: q.bytesPerElement, linkGBs: q.link.value, tflops: q.tflops.value, tokens: q.seqs.value * q.seqLen.value }); };
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  const l = run('default'), rep = run('replicate'), z = run('zero'), b = run('bubble'), w = run('wide');
+  if (!l.ok || l.dp !== 64 || l.micro !== 32 || l.memGB > 80) fail(`llama layout: dp 64, 32 micro-batches, fits ${JSON.stringify(l)}`);
+  if (rep.memGB < 1000) fail('replicate: thousands of gigabytes per GPU');
+  if (z.memGB > 80 || Math.abs(z.commS / z.computeS - 1) > 0.25) fail(`zero: fits, traffic about as long as compute ${z.commS} ${z.computeS}`);
+  if (Math.abs(b.bubble - 15 / 32) > 1e-9 || b.bubble < 0.4 || b.bubble > 0.5) fail('bubble: nearly half');
+  if (!w.crossesServer || l.crossesServer) fail('wide crosses a server, llama does not');
+  // Llama 3 Table 4 check: 16M tokens per batch, 32 sequences per data-parallel group
+  if (l.micro * 64 * 8192 !== 2 ** 24) fail('batch is 16M tokens');
+  console.log('parallelism planner: ok');
+}

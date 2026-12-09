@@ -136,7 +136,12 @@
     improved from 3.17 to 3.94 characters per token; context window up to 128K tokens (p. 1).
     p. 1: 405B pre-trained with 3.8 x 10^25 FLOPs on 15.6T text tokens. Section 3.3.1 (p. 9): up to 16K
     H100 GPUs, each at 700W TDP with 80GB HBM3, eight GPUs per server joined by NVLink. Table 4 (p. 10):
-    380 to 430 TFLOPs per GPU, BF16 MFU 38% to 43%. Section 3.3.4 (p. 13): 466 job interruptions in a
+    380 to 430 TFLOPs per GPU, BF16 MFU 38% to 43%; layouts TP 8, PP 16, DP 64 on 8,192 GPUs and DP 128 on
+    16,384, sequence 8,192, 16M tokens per batch, 32 then 16 sequences per DP group. Section 3.3.2 (pp. 10 to 12):
+    4D parallelism ordered [TP, CP, PP, DP] by bandwidth need, TP innermost within a server; FSDP shards optimizer
+    states and gradients; interleaved pipeline schedule with bubble ratio (PP - 1)/(V x M); MFU drop from 43% to 41%
+    blamed on the smaller batch per DP group; no activation checkpointing at 8K sequences; gradients reduce-scattered
+    in FP32. Section 3.3.3: NCCLX, network latency up to tens of microseconds. Section 3.3.4 (p. 13): 466 job interruptions in a
     54-day snapshot, 419 unexpected, about 78% attributed to confirmed or suspected hardware issues.
     Section 3.4.1 (p. 14): 405B trained with AdamW, peak learning rate 8 x 10^-5, linear warm-up of 8,000
     steps, cosine decay to 8 x 10^-7 over 1,200,000 steps; batch of 4M tokens rising to 8M and then 16M.
@@ -169,6 +174,10 @@
     5.576M USD at an assumed rental price of 2 USD per H800 GPU hour. p. 5: costs "include only the official
     training of DeepSeek-V3, excluding the costs associated with prior research and ablation experiments".
     p. 4: pre-trained on 14.8T tokens.
+    Sections 3.1 and 3.2 (pp. 11 to 12): 2048 H800 GPUs, 8 per node on NVLink and NVSwitch, InfiniBand between
+    nodes; 16-way pipeline parallelism, 64-way expert parallelism spanning 8 nodes, ZeRO-1 data parallelism, no
+    tensor parallelism; cross-node expert parallelism gives a computation-to-communication ratio of about 1:1,
+    which the DualPipe schedule overlaps.
 
 - key: vaswani2017
   title: Attention Is All You Need
@@ -290,6 +299,10 @@
     Read the PDF. Section 3.1 (p. 8): mixed-precision Adam keeps fp16 parameters and gradients (2 bytes each)
     plus fp32 parameters, momentum and variance (K = 12 bytes), "2 Psi + 2 Psi + K Psi = 16 Psi bytes";
     a 1.5 billion parameter GPT-2 needs at least 24 GB against 3 GB for the fp16 weights alone.
+    Section 1 and Figure 1: partitioning optimizer states gives 4x memory reduction, adding gradients 8x, both with
+    the same communication volume as data parallelism; adding parameters reduces memory linearly with the
+    data-parallel degree at a 50% increase in communication. Section 7.1: an all-reduce is a reduce-scatter
+    plus an all-gather, moving 2 Psi elements per step; section 7.2.2: full partitioning moves 3 Psi.
 
 - key: korthikanti2022
   title: Reducing Activation Recomputation in Large Transformer Models
@@ -624,3 +637,34 @@
   note: >-
     Read the table. US total, September 2026 (September 2025 in brackets), cents per kWh: residential 18.17
     (18.05), commercial 14.27 (13.92), industrial 9.52 (8.90), all sectors 14.62 (14.13).
+
+- key: shoeybi2019-megatron
+  title: "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism"
+  authors: [Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, Bryan Catanzaro]
+  publisher: arXiv
+  year: 2019
+  url: https://arxiv.org/abs/1909.08053
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract: 8.3 billion parameters on 512 GPUs, 15.1 PetaFLOPs sustained, 76% scaling efficiency
+    against a single-GPU baseline of 39 TeraFLOPs (30% of peak). Section 3: the MLP's first GEMM is split by
+    columns and the second by rows, so a transformer layer needs only two all-reduces in the forward pass and two
+    in the backward pass (Figure 4).
+
+- key: narayanan2021-megatron
+  title: "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM"
+  authors: [Deepak Narayanan, Mohammad Shoeybi, Jared Casper, Patrick LeGresley, Mostofa Patwary, Vijay Korthikanti, Dmitri Vainbrand, Prethvi Kashinkunti, Julie Bernauer, Bryan Catanzaro, Amar Phanishayee, Matei Zaharia]
+  publisher: SC 2021
+  year: 2021
+  url: https://arxiv.org/abs/2104.04473
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract: one trillion parameters at 502 petaFLOP/s on 3072 GPUs, 52% of peak per GPU.
+    Section 2.2.1: GPipe-style bubble fraction (p - 1)/m; section 2.2.2: interleaving with v stages per device
+    divides it by v, at the cost of extra communication. Section 3.3: ring all-reduce time scales with (d - 1)/d.
+    Takeaway 1: tensor parallelism up to the number of GPUs in a server, pipeline parallelism across servers.
+    Section 5: effective bisection bandwidth 892 GB/s for pipeline point-to-point, 12.9 TB/s for data-parallel all-reduce.

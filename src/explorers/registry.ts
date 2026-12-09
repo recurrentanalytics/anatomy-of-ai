@@ -406,6 +406,32 @@ const powerBudget: ExplorerDef<any> = {
   },
 };
 
+
+// ---------------------------------------------------------------- parallelism planner
+const parallelBase = {
+  model: { label: 'Llama 3 405B', params: { value: 405e9, cite: 'llama3-2024' } },
+  seqs: { value: 2048, cite: 'derived' },           // 16M tokens per batch at 8,192 tokens per sequence (Table 4)
+  seqLen: { value: 8192, cite: 'llama3-2024' },
+  bytesPerElement: 2,
+  link: { value: 50, cite: 'derived' },              // 400 Gb/s per GPU
+  tflops: { value: 430, cite: 'llama3-2024' },
+  hbm: { value: 80, cite: 'llama3-2024' },
+};
+const parallel: ExplorerDef<any> = {
+  title: 'Splitting a model across GPUs',
+  chapter: 'distributed-training',
+  summary: 'Choose how many GPUs, how to split each layer, how to split the stack of layers, and how much to shard. See whether the model fits, how long the pipeline sits idle, and how much data each GPU must send every step.',
+  leavesOut:
+    'Memory counts only weights, gradients and optimizer state at 16 bytes per parameter [@rajbhandari2020-zero]; activations, which the training chapter covers, are left out and add many gigabytes. Each micro-batch is assumed to be one sequence [@assume]. Network traffic counts only the data-parallel exchange of gradients and weights, in 2-byte numbers [@assume]; Llama 3 reduced gradients in 32-bit numbers, which doubles it [@llama3-2024]. Tensor and pipeline traffic, the overlap of communication with computation, and context parallelism are not modelled. Compute time assumes every GPU sustains the throughput Llama 3 reported on 8,192 GPUs [@llama3-2024].',
+  presets: {
+    default: { label: 'Llama 3 on eight thousand GPUs', caption: 'The layout in the first row of Llama 3\'s Table 4: tensor parallel within each server, sixteen pipeline stages, sixty-four data-parallel copies [@llama3-2024]. The paper does not report how many stages each GPU runs, so the interleaving shown is an assumption [@assume].', params: { ...parallelBase, gpus: 8192, tp: 8, pp: 16, v: 4, shard: 'os+g' } },
+    replicate: { label: 'Copy the model everywhere', caption: 'Plain data parallelism gives every GPU the whole model. At sixteen bytes per parameter that is thousands of gigabytes per GPU: it cannot run [@derived].', params: { ...parallelBase, gpus: 2048, tp: 1, pp: 1, v: 1, shard: 'none' } },
+    zero: { label: 'Shard everything', caption: 'Full sharding divides the model states across all copies, so they fit easily. But every step each GPU must send and receive about three times the model\'s size, which over the network takes about as long as the computation [@derived].', params: { ...parallelBase, gpus: 2048, tp: 1, pp: 1, v: 1, shard: 'full' } },
+    bubble: { label: 'A pipeline without interleaving', caption: 'The Llama layout with one stage per GPU. With thirty-two micro-batches flowing through sixteen stages, the idle bubble is nearly half the useful time [@derived].', params: { ...parallelBase, gpus: 8192, tp: 8, pp: 16, v: 1, shard: 'os+g' } },
+    wide: { label: 'Tensor parallel across servers', caption: 'A tensor-parallel group of sixteen spans two servers. Its frequent exchanges now cross the network, which is about eighteen times slower than NVLink [@derived].', params: { ...parallelBase, gpus: 8192, tp: 16, pp: 8, v: 4, shard: 'os+g' } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
@@ -419,6 +445,7 @@ export const explorers: Record<string, ExplorerDef<any>> = {
   evalnoise,
   roofline: rooflineExplorer,
   power: powerBudget,
+  parallel,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,
