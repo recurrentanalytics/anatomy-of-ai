@@ -119,6 +119,8 @@
     H100 GPUs, each at 700W TDP with 80GB HBM3, eight GPUs per server joined by NVLink. Table 4 (p. 10):
     380 to 430 TFLOPs per GPU, BF16 MFU 38% to 43%. Section 3.3.4 (p. 13): 466 job interruptions in a
     54-day snapshot, 419 unexpected, about 78% attributed to confirmed or suspected hardware issues.
+    Section 3.4.1 (p. 14): 405B trained with AdamW, peak learning rate 8 x 10^-5, linear warm-up of 8,000
+    steps, cosine decay to 8 x 10^-7 over 1,200,000 steps; batch of 4M tokens rising to 8M and then 16M.
 
 - key: deepseek-v3-2024
   title: DeepSeek-V3 Technical Report
@@ -212,3 +214,98 @@
   note: >-
     Read the PDF. Section 2 (p. 2): FFN_SwiGLU(x, W, V, W2) = (Swish(xW) times xV) W2; "All of these layers
     have three weight matrices, as opposed to two for the original FFN."
+
+- key: kingma2015-adam
+  title: "Adam: A Method for Stochastic Optimization"
+  authors: [Diederik P. Kingma, Jimmy Lei Ba]
+  publisher: ICLR 2015
+  year: 2015
+  url: https://arxiv.org/abs/1412.6980
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Algorithm 1 (p. 2): updates of the biased first and second moment estimates, bias
+    correction by dividing by one minus beta to the power t, and the parameter update. Defaults "alpha = 0.001,
+    beta1 = 0.9, beta2 = 0.999 and epsilon = 10^-8".
+
+- key: loshchilov2019-adamw
+  title: Decoupled Weight Decay Regularization
+  authors: [Ilya Loshchilov, Frank Hutter]
+  publisher: ICLR 2019
+  year: 2019
+  url: https://arxiv.org/abs/1711.05101
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract (p. 1): L2 regularisation and weight decay are equivalent for standard SGD but
+    not for adaptive methods such as Adam; proposes decoupling weight decay from the gradient-based update.
+
+- key: rajbhandari2020-zero
+  title: "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models"
+  authors: [Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, Yuxiong He]
+  publisher: SC 2020
+  year: 2020
+  url: https://arxiv.org/abs/1910.02054
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 3.1 (p. 8): mixed-precision Adam keeps fp16 parameters and gradients (2 bytes each)
+    plus fp32 parameters, momentum and variance (K = 12 bytes), "2 Psi + 2 Psi + K Psi = 16 Psi bytes";
+    a 1.5 billion parameter GPT-2 needs at least 24 GB against 3 GB for the fp16 weights alone.
+
+- key: korthikanti2022
+  title: Reducing Activation Recomputation in Large Transformer Models
+  authors: [Vijay Korthikanti, Jared Casper, Sangkug Lym, and others]
+  year: 2022
+  url: https://arxiv.org/abs/2205.05198
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 4.1, equation 1 (p. 4): activation memory per transformer layer is
+    s b h (34 + 5 a s / h) bytes for sequence length s, micro-batch b, hidden size h and a attention heads,
+    assuming 16-bit activations, a four-times-wide MLP and dropout, ignoring small buffers. Table 2 (p. 9):
+    full activation recomputation stores sbh(2) bytes per layer; p. 9: recomputation can add 30 to 40%
+    computational time overhead.
+
+- key: hendrycks2016-gelu
+  title: Gaussian Error Linear Units (GELUs)
+  authors: [Dan Hendrycks, Kevin Gimpel]
+  year: 2016
+  url: https://arxiv.org/abs/1606.08415
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract (p. 1): the GELU activation is x times Phi(x), Phi the standard Gaussian
+    cumulative distribution function. p. 2: tanh and sigmoid approximations.
+
+- key: zhang2019-rmsnorm
+  title: Root Mean Square Layer Normalization
+  authors: [Biao Zhang, Rico Sennrich]
+  publisher: NeurIPS 2019
+  year: 2019
+  url: https://arxiv.org/abs/1910.07467
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract (p. 1): proposes RMSNorm, which drops LayerNorm's re-centering and scales the
+    summed inputs by their root mean square.
+
+- key: he2015-init
+  title: "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification"
+  authors: [Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun]
+  publisher: ICCV 2015
+  year: 2015
+  url: https://arxiv.org/abs/1502.01852
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 2.2 (p. 4): for ReLU networks, initialise weights from a zero-mean Gaussian with
+    standard deviation the square root of 2 over n_l (inputs per unit), and biases at zero, so that signals
+    neither explode nor vanish with depth.

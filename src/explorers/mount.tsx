@@ -13,6 +13,10 @@ const components: Record<string, () => Promise<{ default: ComponentType<Explorer
   'number-format': () => import('./NumberFormat.tsx'),
   'magnitude-ladder': () => import('./MagnitudeLadder.tsx'),
   'token-journey': () => import('./TokenJourney.tsx'),
+  'tiny-network': () => import('./TinyNetwork.tsx'),
+  descent: () => import('./Descent.tsx'),
+  backprop: () => import('./Backprop.tsx'),
+  memory: () => import('./MemoryCalc.tsx'),
 };
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {

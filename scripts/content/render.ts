@@ -86,7 +86,7 @@ export function makeRenderer(hl: Highlighter) {
   });
   md.renderer.rules.math_inline = (tokens, i) => katex.renderToString(tokens[i].content, { throwOnError: true, output: 'htmlAndMathml' });
   md.renderer.rules.math_block = (tokens, i) =>
-    `<div class="math-block">${katex.renderToString(tokens[i].content, { throwOnError: true, displayMode: true, output: 'htmlAndMathml' })}</div>`;
+    `<div class="math-block">${katex.renderToString(tokens[i].content.replace(/(^|[^\\])%.*$/gm, '$1').trim(), { throwOnError: true, displayMode: true, output: 'htmlAndMathml' })}</div>`;
 
   // Citations [@key], [@a; @b], [@key, p. 3]
   md.inline.ruler.before('link', 'cite', (state, silent) => {

@@ -168,7 +168,79 @@ const journey: ExplorerDef<JourneyParams> = {
   },
 };
 
+
+// ---------------------------------------------------------------- tiny network
+const tinyNetwork: ExplorerDef<any> = {
+  title: 'A tiny network, trained in your browser',
+  chapter: 'neural-networks',
+  summary: 'A small network learns to separate two classes of points. Change its width, depth and activation function and watch what it can and cannot learn.',
+  leavesOut:
+    'Real models have billions of weights, learn from text rather than points on a plane, and train on batches drawn from far more data than they can memorise. Accuracy here is measured on the training points themselves, so it says nothing about generalisation.',
+  presets: {
+    default: { label: 'Opposite corners', caption: 'A small network with a ReLU hidden layer learns the XOR pattern, which no straight line can separate.', params: { data: 'xor', hidden: [8], activation: 'relu', lr: 0.03, steps: 0 } },
+    'linear-fails': { label: 'No activation', caption: 'The same network with the activation function removed. However many neurons it has, it can only draw a straight boundary.', params: { data: 'xor', hidden: [8], activation: 'linear', lr: 0.03, steps: 0 } },
+    'too-small': { label: 'Too few neurons', caption: 'Two neurons are not enough for two interleaved spirals. The network finds the best rough boundary it can.', params: { data: 'spiral', hidden: [2], activation: 'tanh', lr: 0.03, steps: 0 } },
+    'deep-spiral': { label: 'Deeper and wider', caption: 'Three hidden layers of sixteen neurons can bend the boundary around the spirals, given enough steps.', params: { data: 'spiral', hidden: [16, 16, 16], activation: 'relu', lr: 0.01, steps: 0 } },
+  },
+};
+
+// ---------------------------------------------------------------- descent
+const descentExplorer: ExplorerDef<any> = {
+  title: 'Gradient descent on a surface',
+  chapter: 'training',
+  summary: 'An optimiser walks downhill on a loss surface with two parameters. Change the learning rate, the optimiser and the shape of the surface.',
+  leavesOut:
+    'Real loss surfaces have billions of dimensions, and the gradient at each step is estimated from a random batch of data, so it is noisy. Two dimensions can show steepness, curvature and saddles, but not the sheer number of directions a real model can move in.',
+  presets: {
+    default: { label: 'A good step size', caption: 'Plain gradient descent on a round bowl, with a learning rate small enough to be stable.', params: { surface: 'bowl', optimiser: 'sgd', lr: 0.1, steps: 40 } },
+    'too-small': { label: 'Too timid', caption: 'A tiny learning rate is safe but makes almost no progress in the same number of steps.', params: { surface: 'bowl', optimiser: 'sgd', lr: 0.005, steps: 40 } },
+    'too-big': { label: 'Too bold', caption: 'On this bowl, any learning rate above one overshoots further at every step and diverges [@derived].', params: { surface: 'bowl', optimiser: 'sgd', lr: 1.05, steps: 40 } },
+    zigzag: { label: 'A narrow valley', caption: 'In a long narrow valley, plain descent bounces between the steep walls while creeping along the shallow floor.', params: { surface: 'valley', optimiser: 'sgd', lr: 0.45, steps: 60 } },
+    momentum: { label: 'Momentum', caption: 'Momentum accumulates past gradients, so the bounces cancel and progress along the floor builds up.', params: { surface: 'valley', optimiser: 'momentum', lr: 0.05, steps: 60 } },
+    adam: { label: 'Adam', caption: 'Adam divides each step by a running estimate of the gradient size in that direction, so steep and shallow directions move at similar speeds [@kingma2015-adam].', params: { surface: 'banana', optimiser: 'adam', lr: 0.05, steps: 300 } },
+  },
+};
+
+// ---------------------------------------------------------------- backprop
+const backprop: ExplorerDef<any> = {
+  title: 'Backpropagation, one step at a time',
+  chapter: 'training',
+  summary: 'A model with one weight and one bias, its loss computed forward and its gradients computed backward, node by node.',
+  leavesOut:
+    'A real network repeats exactly these local rules, but over billions of weights at once, with matrices in place of single numbers, and averaged over a batch of examples.',
+  presets: {
+    default: { label: 'One example', caption: 'Input two, weight one half, bias one, target three [@assume]. One update with learning rate one tenth lands exactly on the target [@derived].', params: { x: 2, w: 0.5, b: 1, y: 3, lr: 0.1, step: 0 } },
+    backward: { label: 'Jump to backward', caption: 'The forward pass is done. Follow the gradient back from the loss to each input.', params: { x: 2, w: 0.5, b: 1, y: 3, lr: 0.1, step: 4 } },
+  },
+};
+
+// ---------------------------------------------------------------- memory
+const memoryBase = {
+  models: llamaModels,
+  gpuGB: { value: 80, cite: 'nvidia-h100-page' },
+  sources: { optimiser: 'rajbhandari2020-zero', activations: 'korthikanti2022' },
+  seq: 4096, microBatch: 1, recompute: false, weightBytes: 2, context: 8192, batch: 1, kvBytes: 2,
+};
+const memory: ExplorerDef<any> = {
+  title: 'Memory calculator',
+  chapter: 'training',
+  summary: 'How many bytes it takes to train or to serve a model: weights, gradients, optimiser state, activations and the KV cache.',
+  leavesOut:
+    'The activation formula was derived for a standard GPT layer with a four-times-wide feed-forward block and one key and value head per query head [@korthikanti2022]; Llama 3 differs on both, so treat activations as an estimate. Real systems also need workspace buffers, suffer memory fragmentation, and split all of this across many GPUs, which the chapter on distributed training covers.',
+  presets: {
+    default: { label: 'Training Llama 3 8B', caption: 'Mixed-precision Adam needs sixteen bytes per parameter before a single activation is stored [@rajbhandari2020-zero].', params: { ...memoryBase, mode: 'train', model: 'llama3-8b' } },
+    recompute: { label: 'With recomputation', caption: 'Storing only each layer’s input and recomputing the rest shrinks activations enormously, at a cost of extra computation [@korthikanti2022].', params: { ...memoryBase, mode: 'train', model: 'llama3-8b', recompute: true } },
+    'train-405b': { label: 'Training Llama 3 405B', caption: 'The weights, gradients and optimiser state alone of the largest Llama 3 model need many terabytes [@derived].', params: { ...memoryBase, mode: 'train', model: 'llama3-405b', recompute: true } },
+    'infer-8b': { label: 'Serving Llama 3 8B', caption: 'For inference only the weights and the KV cache remain.', params: { ...memoryBase, mode: 'infer', model: 'llama3-8b' } },
+    'infer-70b-int4': { label: 'Llama 3 70B in four bits', caption: 'Four-bit weights bring a large model within reach of far fewer GPUs, if the quality loss is acceptable.', params: { ...memoryBase, mode: 'infer', model: 'llama3-70b', weightBytes: 0.5 } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
+  'tiny-network': tinyNetwork,
+  descent: descentExplorer,
+  backprop,
+  memory,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

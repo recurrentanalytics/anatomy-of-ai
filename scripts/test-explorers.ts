@@ -38,3 +38,25 @@ eq('llama3 70b params near 70.6B', Math.round(s70.params / 1e8) / 10, 70.6, 0.01
 
 if (fails) process.exit(1);
 console.log('explorer maths: all checks pass');
+
+// ---- phase 3 explorers
+{
+  const { MLP, dataset } = await import('../src/explorers/mlp-core.ts');
+  const { SURFACES, descend, backpropGraph } = await import('../src/explorers/descent-core.ts');
+  const { trainingMemory } = await import('../src/explorers/memory-core.ts');
+  const xor = dataset('xor', 200, 3);
+  const lin = new MLP([8], 'linear', 5); for (let i = 0; i < 400; i++) lin.step(xor, 0.03);
+  const relu = new MLP([8], 'relu', 5); for (let i = 0; i < 400; i++) relu.step(xor, 0.03);
+  if (lin.accuracy(xor) > 0.75) { console.log(`FAIL linear net should not solve XOR, got ${lin.accuracy(xor)}`); process.exitCode = 1; }
+  if (relu.accuracy(xor) < 0.93) { console.log(`FAIL relu net should solve XOR, got ${relu.accuracy(xor)}`); process.exitCode = 1; }
+  const ok = descend(SURFACES.bowl, 'sgd', 0.1, 100);
+  const bad = descend(SURFACES.bowl, 'sgd', 1.1, 100);
+  if (ok.losses.at(-1)! > 1e-6 || !bad.diverged) { console.log('FAIL descent on the bowl'); process.exitCode = 1; }
+  const g = backpropGraph(2, 0.5, 1, 3);
+  eq('backprop L', g.L, 1); eq('backprop dw', g.dL_dw, -4); eq('backprop db', g.dL_db, -2); eq('backprop dx', g.dL_dx, -1);
+  // ZeRO: 16 bytes per parameter for mixed-precision Adam, before activations
+  const m = trainingMemory(explorers['token-journey'].presets.default.params.models['llama3-8b'], { seq: 1, microBatch: 0, optimiserBytesPerParam: 12, weightBytes: 2, gradBytes: 2, recompute: false });
+  eq('zero 16 bytes/param', (m.weights + m.grads + m.optimiser) / m.N, 16);
+  if (process.exitCode) process.exit(1);
+  console.log(`phase 3 maths: xor linear ${lin.accuracy(xor)}, relu ${relu.accuracy(xor)}; descent ok`);
+}
