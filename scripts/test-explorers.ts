@@ -189,3 +189,15 @@ console.log('tokenizer maths: ok');
   if (Math.abs(at('fp8') / at('default') - 1) > 0.01) fail('fp8 doubles intensity and ridge together, as its caption says');
   console.log('roofline: ok');
 }
+
+// ---------------------------------------------------------------- power budget
+{
+  const { powerBudget } = await import('../src/explorers/power-core.ts');
+  const P: any = explorers.power.presets;
+  const run = (id: string) => { const q = P[id].params; return powerBudget({ gpus: q.gpus, serverKW: q.serverKW.value, load: q.load, perRack: q.perRack, pue: q.pue, centsPerKWh: q.price.value }); };
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  if (!(run('llama').facilityKW > 10000)) fail('llama preset: well over ten megawatts');
+  const a = run('llama').overheadKW, b = run('inefficient').overheadKW;
+  if (Math.abs(a / 1000 - 1.5) > 0.1 || Math.abs(b / 1000 - 9) > 0.2 || Math.abs(b / a - 6) > 0.1) fail(`overhead about 1.5 MW to 9 MW, sixfold: ${a} ${b}`);
+  console.log('power budget: ok');
+}

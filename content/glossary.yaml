@@ -575,3 +575,25 @@
     Combining several operations into one kernel so the data is loaded from memory once instead of once per operation, the usual cure for memory-bound steps [@dao2022-flashattention].
   see: [kernel, memory-bound]
   home: gpu
+
+- id: rack
+  term: Rack
+  short: >-
+    A standard cabinet that holds servers, switches and power equipment. Power per rack sets how a data centre must be cooled and wired; in the network Meta built for Llama 3, each rack held 16 GPUs [@llama3-2024].
+  see: [pue]
+  home: datacentre
+
+- id: scale-out-network
+  term: Scale-out network
+  aka: [back-end network, InfiniBand, RoCE]
+  short: >-
+    The network that connects servers to each other, as opposed to the NVLink connections inside a server. Llama 3 used links of 400 Gb/s per GPU, over InfiniBand or RDMA over Ethernet [@llama3-2024].
+  see: [nvlink, rack]
+  home: datacentre
+
+- id: checkpoint
+  term: Checkpoint
+  short: >-
+    A saved copy of a training run's full state, weights and optimiser included, so the run can resume after a failure. At scale, writing one can saturate the storage system [@llama3-2024].
+  see: [rack]
+  home: datacentre

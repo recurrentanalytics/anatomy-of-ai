@@ -382,6 +382,30 @@ const rooflineExplorer: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- power budget
+const powerBase = {
+  serverKW: { value: 10.2, cite: 'nvidia-dgx-h100' },
+  load: 0.8, perRack: 4, pue: 1.09,
+  pueRefs: [
+    { label: 'Google fleet average', value: 1.09, cite: 'google-pue' },
+    { label: 'Uptime Institute survey average, as reported by Google', value: 1.54, cite: 'google-pue' },
+  ],
+  price: { value: 9.52, cite: 'eia-epm-5-6a' },
+};
+const powerBudget: ExplorerDef<any> = {
+  title: 'The power bill for a cluster',
+  chapter: 'datacentre',
+  summary: 'Choose a number of GPUs, how hard they run and how efficient the building is. See the power the cluster draws, the racks it fills and what a year of electricity costs.',
+  leavesOut:
+    'Servers are eight-GPU DGX H100 systems at their documented maximum draw, scaled down by an assumed average load [@assume]; real draw varies by workload. Network switches, storage and CPUs outside the servers are counted only through PUE. The electricity price is a national average for industrial customers [@eia-epm-5-6a]; large data centres negotiate their own rates, which vary widely by place and contract.',
+  presets: {
+    default: { label: 'One server', caption: 'A single eight-GPU server can draw up to 10.2 kW [@nvidia-dgx-h100].', params: { ...powerBase, gpus: 8 } },
+    pod: { label: 'A pod of three thousand GPUs', caption: 'The size of one pod in the network Meta built for Llama 3 [@llama3-2024].', params: { ...powerBase, gpus: 3072 } },
+    llama: { label: 'Sixteen thousand GPUs', caption: 'Llama 3 405B trained on up to sixteen thousand H100s [@llama3-2024]. At this scale the whole facility draws well over ten megawatts [@derived].', params: { ...powerBase, gpus: 16384 } },
+    inefficient: { label: 'A less efficient building', caption: 'The same sixteen thousand GPUs in a facility with the survey-average PUE. The overhead grows about sixfold, from roughly one and a half megawatts to nine [@derived].', params: { ...powerBase, gpus: 16384, pue: 1.54 } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
@@ -394,6 +418,7 @@ export const explorers: Record<string, ExplorerDef<any>> = {
   preference,
   evalnoise,
   roofline: rooflineExplorer,
+  power: powerBudget,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

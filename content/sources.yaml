@@ -583,3 +583,44 @@
     up 39% from A100's 164 KB. Section 1.4.1.2: the Tensor Memory Accelerator copies data between global and
     shared memory asynchronously. Section 1.4.2.1: HBM3 supports up to 3 TB/s, a 93% increase over 1.55 TB/s on
     A100-40GB; capacity up to 80 GB. Section 1.4.2.2: L2 cache grows from 40 MB on A100 to 50 MB on H100.
+
+- key: google-pue
+  title: "Efficiency: How we do it (power usage effectiveness)"
+  publisher: Google Data Centers
+  year: 2026
+  url: https://datacenters.google/efficiency/
+  kind: report
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the page. In 2025 the average annual PUE of Google's global fleet was 1.09, measured continuously across
+    the fleet including all sources of overhead; fleet trailing-twelve-month PUE 1.09 in the first quarter of
+    2026, with campuses ranging roughly from 1.05 to 1.22. The page cites the Uptime Institute's 2025 Global Data
+    Center Survey for an average PUE of 1.54 among respondents, and computes 83% less overhead as
+    1 - 0.09 / 0.54. A PUE closer to 1.0 means nearly all energy goes to computing.
+
+- key: nvidia-dgx-h100
+  title: NVIDIA DGX H100/H200 User Guide, Introduction (hardware specifications)
+  publisher: NVIDIA (DGX documentation)
+  year: 2026
+  url: https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html
+  kind: datasheet
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the page. Table 1: 8 H100 GPUs with 640 GB total GPU memory; 2 Intel Xeon 8480C CPUs; 4 NVSwitches
+    giving 900 GB/s GPU-to-GPU bandwidth; 8 ConnectX-7 cards at up to 400 Gb/s InfiniBand each; 6 power supplies
+    of 3.3 kW. Table 2: height 14 inches, weight up to 130.45 kg. Table 3: 10.2 kW maximum; six power supplies in
+    4+2 redundancy.
+
+- key: eia-epm-5-6a
+  title: Electric Power Monthly, Table 5.6.A, Average Price of Electricity to Ultimate Customers by End-Use Sector
+  publisher: US Energy Information Administration
+  year: 2026
+  url: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_5_06_a
+  kind: dataset
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the table. US total, September 2026 (September 2025 in brackets), cents per kWh: residential 18.17
+    (18.05), commercial 14.27 (13.92), industrial 9.52 (8.90), all sectors 14.62 (14.13).
