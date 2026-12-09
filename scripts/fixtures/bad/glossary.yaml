@@ -1,0 +1,4 @@
+- id: gpu
+  term: GPU
+  short: A chip with 16896 cores.
+  see: [nonexistent]

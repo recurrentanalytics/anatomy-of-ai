@@ -1,0 +1,9 @@
+# Every source the atlas cites. Fields:
+#   key       citation key, used as [@key]
+#   kind      paper | report | datasheet | model-card | docs | standard | regulation | book | dataset | news | marketing | blog | filing
+#   status    checked      read in the original; note says which section or page
+#             excerpt      seen only in search excerpts
+#             corroborated confirmed by independent sources; note says which and how
+#             to-check     not verified yet
+#   accessed  date the source was last read (required for checked)
+[]

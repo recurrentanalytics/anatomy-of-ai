@@ -1,0 +1,15 @@
+- key: vendor-sheet
+  title: A vendor datasheet
+  url: https://example.com/sheet
+  kind: marketing
+  status: excerpt
+- key: half-done
+  title: Something checked without saying what was read
+  url: https://example.com/x
+  kind: paper
+  status: checked
+- key: weak
+  title: Corroborated without a note
+  url: https://example.com/y
+  kind: paper
+  status: corroborated
