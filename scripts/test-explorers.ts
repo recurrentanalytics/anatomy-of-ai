@@ -218,3 +218,36 @@ console.log('tokenizer maths: ok');
   if (l.micro * 64 * 8192 !== 2 ** 24) fail('batch is 16M tokens');
   console.log('parallelism planner: ok');
 }
+
+// ---------------------------------------------------------------- serving
+{
+  const { serve } = await import('../src/explorers/serve-core.ts');
+  const P: any = explorers.serving.presets;
+  const run = (id: string) => { const q = P[id].params, g = q.gpu; return serve(q.models[q.model], { gpus: q.gpus, memGB: g.memGB.value, bwTBs: g.bwTBs.value, peakTflops: g.peakTflops.value, weightBytes: q.weightBytes, kvBytes: q.kvBytes, context: q.context, batch: q.batch }); };
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  const one = run('default'), b = run('batch'), full = run('full'), long = run('long'), big = run('big'), f8 = run('fp8');
+  if (one.bound !== 'memory' || Math.abs(one.weights / 1e9 - 16) > 0.5 || Math.abs(one.perUser - 200) > 10) fail('one user: 16 GB, about 200 tokens per second, memory-bound');
+  if (Math.abs(one.memS / one.compS - 300) > 30) fail(`one user: memory about three hundred times arithmetic ${one.memS / one.compS}`);
+  if (one.kvPerSeq / 4096 !== 131072) fail('Llama 3 8B KV cache is 131,072 bytes per token');
+  if (!b.fits || Math.abs(b.total / one.total - 21) > 1.5 || Math.abs(one.perUser / b.perUser - 3) > 0.2 || Math.abs(b.total - 4250) > 50 || Math.abs(b.perUser - 66) > 1) fail('batch: about twentyfold total, three times slower each, 4,250 and 66');
+  if (full.fits || full.maxBatch !== 119) fail('full: does not fit, at most 119');
+  if (!(long.kv > long.weights) || Math.abs(long.kv / 1e9 - 17.2) > 0.1) fail('long: KV cache larger than the weights, about 17 GB');
+  if (big.fitsWeights || Math.abs(big.weights / 1e9 - 810) > 5) fail('405B BF16 does not fit on eight GPUs');
+  if (!f8.fits) fail('405B FP8 fits with a batch of sixteen');
+  console.log('serving: ok');
+}
+
+// ---------------------------------------------------------------- speculative decoding
+{
+  const { expectedTokens, speedup, opsFactor } = await import('../src/explorers/spec-core.ts');
+  const P: any = explorers.speculative.presets;
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  const s = (id: string) => { const q = P[id].params; return { e: expectedTokens(q.alpha, q.gamma), s: speedup(q.alpha, q.gamma, q.c), o: opsFactor(q.alpha, q.gamma, q.c) }; };
+  const d = s('default'), poor = s('poor'), slow = s('slow');
+  if (Math.abs(d.e - 3.6) > 0.05 || Math.abs(d.s - 3.2) > 0.05) fail('default: 3.6 tokens per run, 3.2 times (Table 4 expected 3.2)');
+  if (Math.abs(speedup(0.8, 7, 0.04) - 3.3) > 0.05) fail('Table 4 row two: expected 3.3');
+  if (Math.abs(slow.s - 2.5) > 0.05) fail('Table 4 row three: expected 2.5');
+  if (!(poor.s < 2 && poor.o > 3.9 && poor.o < 4.2)) fail('poor draft: under twice as fast for about four times the arithmetic');
+  if (expectedTokens(0, 5) !== 1 || expectedTokens(1, 5) !== 6) fail('limits: no accepted guesses gives one token, all accepted gives gamma + 1');
+  console.log('speculative decoding: ok');
+}

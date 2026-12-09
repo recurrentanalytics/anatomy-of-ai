@@ -340,3 +340,14 @@ tr.dropped th, tr.dropped td { color: var(--muted); text-decoration: line-throug
 .parallel .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem 1.25rem; }
 .parallel .controls label { display: flex; flex-direction: column; gap: 0.3rem; }
 .warn { border-left: 3px solid var(--amber); padding: 0.4rem 0.75rem; margin: 0.75rem 0; font-size: 0.95rem; }
+
+/* serving and speculative decoding */
+.serving .controls, .speculative .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem 1.25rem; }
+.serving .controls label, .speculative .controls label { display: flex; flex-direction: column; gap: 0.3rem; }
+.specbars { list-style: none; padding: 0; margin: 1rem 0 0.25rem; display: grid; gap: 0.2rem; }
+.specbars li { display: grid; grid-template-columns: 2rem 1fr 6.5rem; align-items: center; gap: 0.6rem; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.specbars .k { text-align: right; color: var(--muted); }
+.specbars .bar { height: 0.7rem; background: color-mix(in srgb, var(--text) 8%, transparent); border-radius: 2px; }
+.specbars .bar span { display: block; height: 100%; background: color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 2px; }
+.specbars li.on .bar span { background: var(--amber); }
+.specbars li.on .k, .specbars li.on .v { color: var(--text); font-weight: 600; }

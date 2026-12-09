@@ -654,3 +654,25 @@
     Splitting the optimizer state, gradients and possibly weights across data-parallel copies instead of storing a full set on each, and gathering pieces only when needed.
   see: [data-parallelism, mixed-precision]
   home: distributed-training
+
+- id: continuous-batching
+  term: Continuous batching
+  aka: [iteration-level scheduling]
+  short: >-
+    Serving many requests together and changing the batch after every generated token: finished requests leave and waiting ones join at once, instead of the whole batch starting and ending together.
+  see: [decode, kv-cache]
+  home: inference
+
+- id: paged-attention
+  term: PagedAttention
+  short: >-
+    Storing each conversation's KV cache in small fixed-size blocks anywhere in GPU memory, like pages in an operating system, so little memory is wasted and more conversations fit at once.
+  see: [kv-cache, continuous-batching]
+  home: inference
+
+- id: speculative-decoding
+  term: Speculative decoding
+  short: >-
+    Letting a small, fast model guess several next tokens and having the large model check them all in one pass, keeping the guesses it would have produced itself. The output is the same; it arrives sooner.
+  see: [decode, sampling]
+  home: inference

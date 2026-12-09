@@ -143,6 +143,11 @@
     blamed on the smaller batch per DP group; no activation checkpointing at 8K sequences; gradients reduce-scattered
     in FP32. Section 3.3.3: NCCLX, network latency up to tens of microseconds. Section 3.3.4 (p. 13): 466 job interruptions in a
     54-day snapshot, 419 unexpected, about 78% attributed to confirmed or suspected hardware issues.
+    Section 6 (pp. 51 to 53): in BF16, 405B does not fit in one machine of 8 H100s and is served on 16 GPUs in two
+    machines, TP 8 within and PP 2 across; micro-batching improves inference throughput. FP8 quantization of most
+    feed-forward parameters and activations, which take roughly 50% of inference compute; attention not quantized,
+    nor first and last layers; row-wise scaling, scale factors capped at 1200; benchmarks miss occasional corrupted
+    responses; reward scores on 100,000 responses show very limited impact; up to 50% higher prefill throughput.
     Section 3.4.1 (p. 14): 405B trained with AdamW, peak learning rate 8 x 10^-5, linear warm-up of 8,000
     steps, cosine decay to 8 x 10^-7 over 1,200,000 steps; batch of 4M tokens rising to 8M and then 16M.
     Section 3.2.1 (pp. 7 to 8): scaling-law runs between 6 x 10^18 and 10^22 FLOPs with models from 40M to 16B
@@ -668,3 +673,41 @@
     divides it by v, at the cost of extra communication. Section 3.3: ring all-reduce time scales with (d - 1)/d.
     Takeaway 1: tensor parallelism up to the number of GPUs in a server, pipeline parallelism across servers.
     Section 5: effective bisection bandwidth 892 GB/s for pipeline point-to-point, 12.9 TB/s for data-parallel all-reduce.
+
+- key: kwon2023-vllm
+  title: "Efficient Memory Management for Large Language Model Serving with PagedAttention"
+  authors: [Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica]
+  publisher: SOSP 2023
+  year: 2023
+  url: https://arxiv.org/abs/2309.06180
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract: vLLM improves throughput by 2-4x at the same latency against FasterTransformer and Orca.
+    Figure 1: a 13B model on an A100 40GB, parameters 26 GB (65%), KV cache over 30%. Section 1: only 20.4% to
+    38.2% of KV cache memory holds actual token states in existing systems (Figure 2, where vLLM reaches 96.3%).
+    Section 3: for OPT-13B one token's KV cache is 800 KB (2 x 5120 x 40 x 2 bytes), up to 1.6 GB for a 2,048-token
+    request; waste comes from reserved slots, internal and external fragmentation. Section 4: KV cache split into
+    fixed-size blocks that need not be contiguous, like pages in virtual memory.
+    Section 2.3: iteration-level scheduling (Orca) and cellular batching remove finished requests and add new ones
+    after each iteration, so a new request waits one iteration, not a whole batch, and inputs need no padding.
+    Section 3 (p. 4): in beam search, beams can share larger portions of the KV cache, up to 55% memory saving.
+    Reference [60]: Orca, OSDI 2022.
+
+- key: leviathan2023-speculative
+  title: "Fast Inference from Transformers via Speculative Decoding"
+  authors: [Yaniv Leviathan, Matan Kalman, Yossi Matias]
+  publisher: ICML 2023
+  year: 2023
+  url: https://arxiv.org/abs/2211.17192
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF (v2). Abstract: 2X-3X acceleration of T5-XXL with identical outputs. Equation (1): expected tokens
+    per run (1 - alpha^(gamma+1)) / (1 - alpha). Theorem 3.8: walltime improvement (1 - alpha^(gamma+1)) /
+    ((1 - alpha)(gamma c + 1)); Theorem 3.11: arithmetic increase (1 - alpha)(gamma c-hat + gamma + 1) /
+    (1 - alpha^(gamma+1)). c was below 0.05 in their experiments. Table 2: T5-small draft, translation, greedy,
+    gamma 7, alpha 0.75, 3.4X; T5-large, alpha 0.82, 1.7X. Table 4: expected 3.2 vs measured 3.4 (c 0.02); 2.5 vs
+    1.7 for T5-large (c 0.11).

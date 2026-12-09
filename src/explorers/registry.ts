@@ -432,6 +432,43 @@ const parallel: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- serving
+const serveBase = {
+  models: llamaModels,
+  gpu: { label: 'H100', memGB: { value: 80, cite: 'llama3-2024' }, bwTBs: { value: 3.35, cite: 'nvidia-h100-page' }, peakTflops: { value: 989, cite: 'shah2024-fa3' } },
+  model: 'llama3-8b', gpus: 1, weightBytes: 2, kvBytes: 2, context: 4096, batch: 1,
+};
+const serving: ExplorerDef<any> = {
+  title: 'Serving many users at once',
+  chapter: 'inference',
+  summary: 'Choose a model, how many GPUs, how many users share them, how long their conversations are, and how many bytes each number takes. See what fits in memory and how fast each user gets tokens.',
+  leavesOut:
+    'Times are lower bounds: every byte of weights and KV cache is read once per step at the full memory bandwidth, and arithmetic runs at the dense BF16 peak [@shah2024-fa3]. Real servers reach a fraction of both. Every conversation is assumed to be at the full context length, while real ones vary. Memory for activations and workspace, the cost of the prefill stage, and the communication between GPUs are left out. Weights split evenly across GPUs.',
+  presets: {
+    default: { label: 'One user', caption: 'One user on one GPU. Every new token needs all sixteen gigabytes of weights read from memory, so the GPU spends its time waiting on memory, not arithmetic [@derived].', params: { ...serveBase } },
+    batch: { label: 'Sixty-four users', caption: 'Sixty-four users share each read of the weights. Total throughput rises about twentyfold, while each user gets tokens about three times more slowly [@derived].', params: { ...serveBase, batch: 64 } },
+    full: { label: 'Too many users', caption: 'With a hundred and twenty-eight conversations the KV cache no longer fits beside the weights. Memory, not arithmetic, caps the batch [@derived].', params: { ...serveBase, batch: 128 } },
+    long: { label: 'One very long conversation', caption: 'A single conversation at the longest context Llama 3 supports needs a KV cache larger than the model itself [@derived].', params: { ...serveBase, context: 131072 } },
+    big: { label: 'Llama 3 405B in BF16', caption: 'In 16-bit numbers the largest Llama 3 model does not fit in one server of eight GPUs; Meta served it across two [@llama3-2024].', params: { ...serveBase, model: 'llama3-405b', gpus: 8 } },
+    fp8: { label: 'Llama 3 405B in FP8', caption: 'With weights in one-byte numbers the same model fits on one server with room for a batch of conversations. Meta reported FP8 had very limited impact on responses [@llama3-2024].', params: { ...serveBase, model: 'llama3-405b', gpus: 8, weightBytes: 1, batch: 16 } },
+  },
+};
+
+// ---------------------------------------------------------------- speculative decoding
+const L23 = 'leviathan2023-speculative';
+const speculative: ExplorerDef<any> = {
+  title: 'Guess ahead, check in one go',
+  chapter: 'inference',
+  summary: 'A small draft model guesses several tokens and the large model checks them all at once. Set how often the guesses are accepted, how many to draft, and how fast the draft is. See the expected speed-up and the extra arithmetic it costs.',
+  leavesOut:
+    'The formulas assume each guess is accepted independently with the same probability, which the paper notes is only an approximation [@leviathan2023-speculative]. They also assume the large model checks several tokens in the time it takes to produce one, which holds when decoding is limited by memory, not arithmetic. The draft\'s arithmetic per token is taken to be its share of the run time [@assume].',
+  presets: {
+    default: { label: 'A good small draft', caption: 'Close to one of the paper\'s settings: T5-small drafting for an 11 billion parameter T5 on translation, where it measured a 3.4 times speed-up [@leviathan2023-speculative].', params: { alpha: 0.75, gamma: 7, c: 0.02, ref: { label: 'Measured in the paper', value: 3.4, cite: L23 } } },
+    poor: { label: 'A poor draft', caption: 'When only half the guesses are accepted, long drafts are mostly wasted. The speed-up falls and the arithmetic thrown away rises [@derived].', params: { alpha: 0.5, gamma: 7, c: 0.02, ref: null } },
+    slow: { label: 'A larger, slower draft', caption: 'T5-large as the draft is accepted more often, but each guess costs more [@leviathan2023-speculative]. The paper measured only 1.7 times [@leviathan2023-speculative], below the formula\'s prediction.', params: { alpha: 0.82, gamma: 7, c: 0.11, ref: { label: 'Measured in the paper', value: 1.7, cite: L23 } } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
@@ -446,6 +483,8 @@ export const explorers: Record<string, ExplorerDef<any>> = {
   roofline: rooflineExplorer,
   power: powerBudget,
   parallel,
+  serving,
+  speculative,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

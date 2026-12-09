@@ -26,6 +26,8 @@ const components: Record<string, () => Promise<{ default: ComponentType<Explorer
   roofline: () => import('./Roofline.tsx'),
   power: () => import('./PowerBudget.tsx'),
   parallel: () => import('./Parallel.tsx'),
+  serving: () => import('./Serving.tsx'),
+  speculative: () => import('./Speculative.tsx'),
 };
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {
