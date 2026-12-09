@@ -17,6 +17,7 @@ const components: Record<string, () => Promise<{ default: ComponentType<Explorer
   descent: () => import('./Descent.tsx'),
   backprop: () => import('./Backprop.tsx'),
   memory: () => import('./MemoryCalc.tsx'),
+  tokenizer: () => import('./Tokenizer.tsx'),
 };
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {

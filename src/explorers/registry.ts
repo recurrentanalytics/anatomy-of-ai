@@ -236,11 +236,28 @@ const memory: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- tokenizer
+const tokenizer: ExplorerDef<any> = {
+  title: 'A tokenizer you can train',
+  chapter: 'data-and-tokens',
+  summary: 'Byte pair encoding learned from a few paragraphs of English. Move the slider to add merges one at a time and watch text fall into fewer, longer tokens.',
+  leavesOut:
+    'Real tokenizers learn from billions of characters, so their vocabularies hold common words in many languages, code and numbers. They also work on bytes rather than characters, so any text at all can be encoded; here a character never seen in training simply becomes its own token. Production tokenizers add rules this one lacks, such as how to split runs of digits.',
+  presets: {
+    default: { label: 'A hundred merges', caption: 'Common pieces of English such as “·the” and “·and” have become single tokens; rarer words are still split.', params: { merges: 100, sample: 'english' } },
+    characters: { label: 'No merges', caption: 'With no merges, every character is a token. Nothing is lost, but sequences are long.', params: { merges: 0, sample: 'english' } },
+    'all-merges': { label: 'Every merge', caption: 'The tokenizer keeps merging until no pair of tokens repeats in its training text. Familiar words become one token each.', params: { merges: 1000, sample: 'english' } },
+    german: { label: 'Another language', caption: 'The same tokenizer on German. It learned from English, so German words break into many small pieces and cost more tokens per character.', params: { merges: 1000, sample: 'german' } },
+    numbers: { label: 'Numbers', caption: 'The training text has no digits at all, so every digit is its own token. How a tokenizer splits numbers affects how well a model can do arithmetic.', params: { merges: 1000, sample: 'numbers' } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
   backprop,
   memory,
+  tokenizer,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

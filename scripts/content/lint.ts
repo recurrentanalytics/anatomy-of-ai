@@ -19,6 +19,7 @@ export const DIGIT_ALLOWLIST: RegExp[] = [
   /\b(?:[Ss]teps?|[Ss]tages?|[Ss]tops?|[Pp]hases?|[Ll]evel|[Bb]ox) \d+(?:\s*(?:to|and|,)\s*\d+)*\b/g, // labels: stop 4, stops 4 to 7
   /\b[123]D\b/g, // 2D, 3D
   /\b(?:CUDA|cuBLAS|SM)_?\d+\b/g,
+  /\bUTF-(?:8|16|32)\b/g,
 ];
 
 const ABBREV = ['e.g.', 'i.e.', 'et al.', 'vs.', 'Fig.', 'approx.', 'cf.', 'U.S.', 'Mr.', 'Dr.', 'No.', 'p.', 'pp.', 'ch.'];

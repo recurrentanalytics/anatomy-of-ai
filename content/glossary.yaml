@@ -392,3 +392,32 @@
     A design in which each token uses only some of a model's feed-forward blocks, chosen by a small router, so the total parameter count can be far larger than the count used per token.
   see: [feed-forward, parameter]
   home: transformer
+
+- id: deduplication
+  term: De-duplication
+  aka: [dedup]
+  short: >-
+    Removing repeated or near-repeated text from a training set, at the level of whole URLs, documents or single lines, so the model does not spend compute memorising copies [@llama3-2024].
+  see: [data-mix]
+  home: data-and-tokens
+
+- id: data-mix
+  term: Data mix
+  short: >-
+    The proportions in which different sources or kinds of text are sampled during training. Llama 3's final mix was roughly half general knowledge, a quarter maths and reasoning, and the rest code and other languages [@llama3-2024].
+  see: [deduplication, epoch]
+  home: data-and-tokens
+
+- id: epoch
+  term: Epoch
+  short: >-
+    One full pass over a dataset. Large language models see most of their data less than once, but may repeat small high-quality sources several times [@brown2020-gpt3].
+  see: [data-mix]
+  home: data-and-tokens
+
+- id: contamination
+  term: Contamination
+  short: >-
+    When test questions from a benchmark appear in a model's training data, so a good score may reflect memory rather than skill [@brown2020-gpt3].
+  see: [data-mix]
+  home: data-and-tokens

@@ -60,3 +60,27 @@ console.log('explorer maths: all checks pass');
   if (process.exitCode) process.exit(1);
   console.log(`phase 3 maths: xor linear ${lin.accuracy(xor)}, relu ${relu.accuracy(xor)}; descent ok`);
 }
+
+// ---------------------------------------------------------------- tokenizer (BPE)
+{
+  const { train, encode, CORPUS, SAMPLES } = await import('../src/explorers/bpe-core.ts');
+  const check = (name: string, ok: boolean) => { if (!ok) { console.log(`FAIL ${name}`); process.exitCode = 1; } };
+  const { merges } = train(CORPUS, 1000);
+  check('bpe learns some merges', merges.length > 100);
+  check('bpe merge counts never increase', merges.every((m, i) => i === 0 || m.count <= merges[i - 1].count));
+  let prev = Infinity, ok = true;
+  for (const n of [0, 10, 50, 100, merges.length]) {
+    const t = encode(CORPUS, merges.slice(0, n));
+    if (t.join('') !== CORPUS) ok = false;
+    if (t.length >= prev && n > 0) ok = false;
+    prev = t.length;
+  }
+  check('bpe is lossless and each batch of merges shortens the training text', ok);
+  check('bpe with no merges gives one token per character', encode('river', []).length === 5);
+  for (const s of Object.values(SAMPLES)) check(`bpe round-trips "${s.label}"`, encode(s.text, merges).join('') === s.text);
+  const en = SAMPLES.english.text, de = SAMPLES.german.text;
+  check('bpe trained on English spends more tokens per character on German', encode(de, merges).length / de.length > encode(en, merges).length / en.length);
+}
+
+if (fails || process.exitCode) process.exit(1);
+console.log('tokenizer maths: ok');
