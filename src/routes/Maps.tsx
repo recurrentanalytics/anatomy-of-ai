@@ -22,7 +22,8 @@ export function AtlasMap() {
   const extras = index.pages.filter((p) => p.kind === 'case' || p.kind === 'deep').sort((a, b) => (a.kind === b.kind ? (a.order ?? 99) - (b.order ?? 99) : a.kind === 'case' ? -1 : 1));
   const rows: { title: string; items: PageMeta[] }[] = [
     ...parts.map((part) => ({ title: part.title, items: part.chapters.map((c) => byKey.get(`chapter:${c.id}`)).filter(Boolean) as PageMeta[] })),
-    { title: 'Cases and hard ideas', items: extras },
+    { title: 'Cases', items: extras.filter((p) => p.kind === 'case') },
+    { title: 'Hard ideas', items: extras.filter((p) => p.kind === 'deep') },
   ];
   const W = 1060, nodeW = 136, nodeH = 54, rowH = 112, top = 30;
   const pos = new Map<string, { x: number; y: number }>();
