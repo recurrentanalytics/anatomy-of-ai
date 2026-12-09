@@ -7,9 +7,10 @@
     "lint": "tsx scripts/build-content.ts --check",
     "test:lint": "tsx scripts/test-lint.ts",
     "dev": "npm run content && vite",
-    "build": "npm run test:lint && npm run content && tsc --noEmit && vite build",
+    "build": "npm run test:lint && npm run test:explorers && npm run content && tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
-    "check": "node scripts/check-routes.mjs"
+    "check": "node scripts/check-routes.mjs",
+    "test:explorers": "tsx scripts/test-explorers.ts"
   },
   "keywords": [],
   "author": "",

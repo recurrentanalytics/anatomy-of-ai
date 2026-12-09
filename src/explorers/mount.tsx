@@ -1,12 +1,19 @@
 import { render, type ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { explorers } from './registry.ts';
-import type { ExplorerDef } from './types.ts';
+import { index } from '../content.ts';
 
-export type ExplorerProps = { def: ExplorerDef<any>; presetId: string };
+/** Explorer definitions as built: every prose string also has a rendered <key>Html sibling. */
+export type BuiltDef = Record<string, any>;
+const explorers = (index as unknown as { explorers: Record<string, BuiltDef> }).explorers;
+
+export type ExplorerProps = { def: BuiltDef; presetId: string };
 
 // Explorer components load on demand so a chapter only pays for the explorers it embeds.
-const components: Record<string, () => Promise<{ default: ComponentType<ExplorerProps> }>> = {};
+const components: Record<string, () => Promise<{ default: ComponentType<ExplorerProps> }>> = {
+  'number-format': () => import('./NumberFormat.tsx'),
+  'magnitude-ladder': () => import('./MagnitudeLadder.tsx'),
+  'token-journey': () => import('./TokenJourney.tsx'),
+};
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {
   const def = explorers[name];
@@ -24,10 +31,10 @@ function Frame({ name, presetId }: { name: string; presetId: string }) {
       </div>
       <div class="explorer-body">{C ? <C def={def} presetId={presetId} /> : <p class="loading">Loading the explorer</p>}</div>
       <figcaption>
-        {preset?.caption}
+        <span dangerouslySetInnerHTML={{ __html: preset?.captionHtml ?? preset?.caption ?? '' }} />
         <details class="leaves-out">
           <summary>What this explorer leaves out</summary>
-          <p>{def.leavesOut}</p>
+          <p dangerouslySetInnerHTML={{ __html: def.leavesOutHtml }} />
         </details>
       </figcaption>
     </figure>
@@ -40,6 +47,3 @@ export function mountExplorers(root: HTMLElement) {
   return () => mounts.forEach((el) => render(null, el));
 }
 
-export function registerExplorer(name: string, load: () => Promise<{ default: ComponentType<ExplorerProps> }>) {
-  components[name] = load;
-}

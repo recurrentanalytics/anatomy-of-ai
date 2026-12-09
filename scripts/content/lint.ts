@@ -11,11 +11,12 @@ export const DIGIT_ALLOWLIST: RegExp[] = [
   /\bE\dM\d\b/g, // FP8 variants: E4M3, E5M2
   /\bfloat\d+\b|\bint\d+\b|\bbfloat\d+\b/g, // dtype names in prose
   /\b(?:A100|A800|H100|H200|H800|H20|B100|B200|B300|GB200|GB300|MI250X|MI300X|MI325X|MI355X|V100|P100|TPU ?v\d[a-z]?)\b/g,
+  /\b(?:Llama ?\d(?:\.\d)?|GPT-\d|Gopher|Chinchilla|Qwen\d?(?:\.\d)?) \d+(?:\.\d+)?B\b/g, // model names with their size: Llama 3 8B
   /\b(?:GPT-\d(?:\.\d)?|Llama ?\d(?:\.\d)?|DeepSeek-(?:V\d|R\d)|Qwen\d?(?:\.\d)?|o\d|R1|V3)\b/g,
   /\b(?:NVLink|PCIe|HBM|DDR|GDDR|LPDDR)\s?\d[a-zA-Z]?\b/g, // HBM3e, NVLink 4, PCIe 5
   /\b(?:IEEE|ISO) ?\d+\b/g, // standard names: IEEE 754
   /\b[Cc]hapters? \d+(?:(?:\s*(?:,|and|to|or)\s*)\d+)*\b/g, // cross references
-  /\b(?:[Ss]tep|[Ss]tage|[Pp]hase|[Ll]evel|[Bb]ox) \d+\b/g, // labels
+  /\b(?:[Ss]teps?|[Ss]tages?|[Ss]tops?|[Pp]hases?|[Ll]evel|[Bb]ox) \d+(?:\s*(?:to|and|,)\s*\d+)*\b/g, // labels: stop 4, stops 4 to 7
   /\b[123]D\b/g, // 2D, 3D
   /\b(?:CUDA|cuBLAS|SM)_?\d+\b/g,
 ];
@@ -23,8 +24,9 @@ export const DIGIT_ALLOWLIST: RegExp[] = [
 const ABBREV = ['e.g.', 'i.e.', 'et al.', 'vs.', 'Fig.', 'approx.', 'cf.', 'U.S.', 'Mr.', 'Dr.', 'No.', 'p.', 'pp.', 'ch.'];
 const CITE_RE = /\[(@[^\]]+)\]/g;
 const TIME_WORDS = /\b(today|today's|currently|nowadays|latest|at the time of writing|state[- ]of[- ]the[- ]art|right now|these days)\b/i;
-const SUPERLATIVE = /\b(largest|biggest|fastest|most powerful|most capable|leading)\b/i;
-const MARKETING_QUALIFIER = /\b(peak|sparse|sparsity|vendor|claims?|claimed|advertised|marketing|theoretical|up to)\b/i;
+const SUPERLATIVE = /\b(largest|biggest|fastest|most powerful|most capable|leading|best)\b/i;
+const WORLD_NOUN = /\b(models?|chips?|GPUs?|clusters?|datacentres?|data centers?|compan(y|ies)|labs?|supercomputers?|systems?)\b/i;
+const MARKETING_QUALIFIER = /\b(specif(?:y|ies|ied|ication|ications)|rated|nominal|peak|sparse|sparsity|vendor|claims?|claimed|advertised|marketing|theoretical|up to)\b/i;
 
 export function parseCitations(text: string): { keys: string[]; locators: string[] } {
   const keys: string[] = [];
@@ -103,7 +105,7 @@ export function lintText(raw: string, ctx: LintCtx, where = 'text') {
     if (TIME_WORDS.test(sentence) && !/ASOF/.test(sentence)) {
       ctx.issues.push({ file: ctx.file, rule: 'undated-claim', level: 'error', message: `time-sensitive wording without {as of YYYY-MM} (${where})`, snippet: clip(sentence) });
     }
-    if (SUPERLATIVE.test(sentence) && !/ASOF/.test(sentence) && keys.length === 0) {
+    if (SUPERLATIVE.test(sentence) && WORLD_NOUN.test(sentence) && !/ASOF/.test(sentence) && keys.length === 0) {
       ctx.issues.push({ file: ctx.file, rule: 'undated-superlative', level: 'warn', message: `superlative without date or citation; check it is timeless (${where})`, snippet: clip(sentence) });
     }
   }

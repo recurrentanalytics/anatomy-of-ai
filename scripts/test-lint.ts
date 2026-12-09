@@ -1,6 +1,6 @@
 // Runs the content build on a deliberately broken fixture and asserts every rule fires.
 import { spawnSync } from 'node:child_process';
-const r = spawnSync('npx', ['tsx', 'scripts/build-content.ts', '--content', 'scripts/fixtures/bad', '--check'], { encoding: 'utf8' });
+const r = spawnSync('npx', ['tsx', 'scripts/build-content.ts', '--content', 'scripts/fixtures/bad', '--check', '--no-explorers'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const out = r.stdout + r.stderr;
 const expected = [
   'source-note', 'source-corroborated', 'gloss-see', 'as-of', 'required-box', 'unknown-term', 'unknown-source',

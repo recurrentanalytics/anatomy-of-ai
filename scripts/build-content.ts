@@ -7,7 +7,7 @@ import * as yaml from 'js-yaml';
 import { createHighlighter } from 'shiki';
 import { lintText, parseCitations, type Issue, type LintCtx } from './content/lint.ts';
 import { makeRenderer, expandExplorers, BOX_KINDS, type PageEnv } from './content/render.ts';
-import { explorers } from '../src/explorers/registry.ts';
+import { explorers as realExplorers } from '../src/explorers/registry.ts';
 
 const args = process.argv.slice(2);
 const opt = (name: string, def: string) => {
@@ -18,6 +18,8 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const CONTENT = path.resolve(ROOT, opt('--content', 'content'));
 const OUT = path.resolve(ROOT, opt('--out', 'src/generated'));
 const CHECK_ONLY = args.includes('--check');
+// Fixture runs skip the real explorer registry, whose citations point at the real sources.
+const explorers: typeof realExplorers = args.includes('--no-explorers') ? {} : realExplorers;
 
 const STATUSES = ['checked', 'excerpt', 'corroborated', 'to-check'] as const;
 const KINDS = ['paper', 'report', 'datasheet', 'model-card', 'docs', 'standard', 'regulation', 'book', 'dataset', 'news', 'marketing', 'blog', 'filing'] as const;
@@ -84,19 +86,30 @@ for (const g of glossList) {
 for (const g of glossList) for (const s of g.see ?? []) if (!glossary.has(s)) err(rel(glossFile), 'gloss-see', `${g.id}: see-also ${s} is not a term`);
 
 // ---------- explorers ----------
+// Every string with a space is linted as prose; every `cite` must resolve. Rendering happens after md exists.
+function walkExplorer(v: unknown, f: string, where: string) {
+  if (typeof v === 'string') {
+    if (/\s/.test(v)) lintText(v, ctxFor(f), where);
+  } else if (Array.isArray(v)) v.forEach((x, i) => walkExplorer(x, f, `${where}[${i}]`));
+  else if (v && typeof v === 'object') {
+    for (const [k, x] of Object.entries(v)) {
+      if (k === 'cite') {
+        const c = String(x);
+        citedKeys.add(c);
+        if (c !== 'derived' && c !== 'assume' && !sources.has(c)) err(f, 'unknown-source', `${where}.cite: unknown source "${c}"`);
+      } else walkExplorer(x, f, `${where}.${k}`);
+    }
+  }
+}
 for (const [name, def] of Object.entries(explorers)) {
   const f = `src/explorers/registry.ts:${name}`;
-  for (const field of ['title', 'summary', 'leavesOut'] as const) lintText(def[field], ctxFor(f), `explorer ${field}`);
+  walkExplorer(def, f, name);
   if (!def.leavesOut?.trim()) err(f, 'explorer-scope', `${name}: leavesOut is required`);
-  for (const [pid, p] of Object.entries(def.presets)) {
-    lintText(p.label, ctxFor(f), `preset ${pid} label`);
-    lintText(p.caption, ctxFor(f), `preset ${pid} caption`);
-  }
   if (!def.presets.default) err(f, 'explorer-default', `${name}: needs a preset called default`);
 }
 
 // ---------- pages ----------
-const hl = await createHighlighter({ themes: ['github-dark-dimmed'], langs: ['python', 'yaml', 'json', 'bash', 'text', 'c', 'cpp', 'typescript'] });
+const hl = await createHighlighter({ themes: ['github-dark-high-contrast'], langs: ['python', 'yaml', 'json', 'bash', 'text', 'c', 'cpp', 'typescript'] });
 const md = makeRenderer(hl);
 
 type PageMeta = { id: string; kind: string; title: string; summary?: string; number?: number; part?: string; asOf?: string; order?: number; related?: string[]; chapters?: string[]; draft?: boolean };
@@ -230,8 +243,21 @@ if (CHECK_ONLY) process.exit(0);
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'pages'), { recursive: true });
 const usedBy = (pred: (p: (typeof pages)[number]) => boolean) => pages.filter(pred).map((p) => ({ kind: p.meta.kind, id: p.meta.id, title: p.meta.title }));
-const glossEnv: PageEnv = { citeOrder: [], terms: new Set(), explorers: [], headings: [], sources: new Map(sources), glossary };
+const glossEnv: PageEnv = { citeOrder: [], terms: new Set(), explorers: [], headings: [], sources: new Map(sources), glossary, citeLabel: 'key' };
+function renderExplorer(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(renderExplorer);
+  if (v && typeof v === 'object') {
+    const o: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) {
+      o[k] = renderExplorer(x);
+      if (typeof x === 'string' && /\s/.test(x)) o[`${k}Html`] = md.renderInline(x, glossEnv);
+    }
+    return o;
+  }
+  return v;
+}
 const index = {
+  explorers: renderExplorer(explorers),
   built: new Date().toISOString().slice(0, 10),
   pages: pages.map((p) => ({ ...p.meta, headings: p.env.headings.filter((h) => h.level === 2) })),
   glossary: [...glossary.values()].map((g) => ({

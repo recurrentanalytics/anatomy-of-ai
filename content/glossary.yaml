@@ -1,2 +1,394 @@
-# Glossary terms. Link from text with [[id]] or [[id|text]].
-[]
+# Glossary terms. Link from text with [[id]] or [[id|text]]. Definitions are linted like prose.
+- id: vector
+  term: Vector
+  short: >-
+    An ordered list of numbers. In a language model, each token is represented by a long vector whose positions together encode what the model knows about it.
+  see: [matrix, dot-product, embedding]
+  home: foundations
+
+- id: matrix
+  term: Matrix
+  short: >-
+    A rectangular table of numbers with rows and columns. A model's weights are stored as matrices.
+  see: [vector, matrix-multiplication, tensor]
+  home: foundations
+
+- id: tensor
+  term: Tensor
+  short: >-
+    A table of numbers with any number of dimensions. A vector has one dimension and a matrix has two; deep learning code calls all of them tensors.
+  see: [vector, matrix]
+  home: foundations
+
+- id: dot-product
+  term: Dot product
+  short: >-
+    Multiply two vectors of the same length position by position and add up the results. It is large when the vectors point the same way, which makes it a measure of similarity.
+  see: [vector, matrix-multiplication, attention]
+  home: foundations
+
+- id: matrix-multiplication
+  term: Matrix multiplication
+  aka: [matmul, GEMM]
+  short: >-
+    Combining two matrices by taking the dot product of every row of the first with every column of the second. It is the operation that dominates the arithmetic of neural networks.
+  see: [dot-product, flop, tensor-core]
+  home: foundations
+
+- id: flop
+  term: FLOP
+  aka: [floating-point operation, FLOPS, FLOP/s]
+  short: >-
+    One arithmetic operation on floating-point numbers, such as one multiplication or one addition. FLOPs counts work; FLOP/s counts work per second, a rate.
+  see: [matrix-multiplication, floating-point]
+  home: foundations
+
+- id: floating-point
+  term: Floating point
+  short: >-
+    A way of storing real numbers as a sign, an exponent and a mantissa, like scientific notation in base two. More exponent bits give more range; more mantissa bits give more precision.
+  see: [exponent, mantissa, bf16, fp8]
+  home: foundations
+
+- id: exponent
+  term: Exponent (floating point)
+  short: >-
+    The bits of a floating-point number that say which power of two it is scaled by. They set the range of sizes a format can represent.
+  see: [floating-point, mantissa]
+  home: foundations
+
+- id: mantissa
+  term: Mantissa
+  aka: [significand, fraction]
+  short: >-
+    The bits of a floating-point number that hold its significant digits. They set how precisely a number is stored.
+  see: [floating-point, exponent]
+  home: foundations
+
+- id: bf16
+  term: BF16
+  aka: [bfloat16, brain floating point]
+  short: >-
+    A floating-point format with one sign bit, eight exponent bits and seven mantissa bits [@kalamkar2019]. It keeps the range of FP32 with less precision, which suits training.
+  see: [floating-point, fp8, mixed-precision]
+  home: foundations
+
+- id: fp8
+  term: FP8
+  short: >-
+    Eight-bit floating-point formats, chiefly E4M3 and E5M2, named for their exponent and mantissa bits [@micikevicius2022-fp8].
+  see: [bf16, floating-point, quantisation]
+  home: foundations
+
+- id: mixed-precision
+  term: Mixed precision
+  short: >-
+    Training with low-precision numbers for most arithmetic while keeping a higher-precision copy of the weights, so small updates are not lost.
+  see: [bf16, floating-point]
+  home: foundations
+
+- id: quantisation
+  term: Quantisation
+  aka: [quantization]
+  short: >-
+    Storing numbers with fewer bits than they were trained in, for example as small integers with a shared scale factor, to save memory and bandwidth at some cost in accuracy.
+  see: [fp8, floating-point]
+  home: foundations
+
+- id: probability-distribution
+  term: Probability distribution
+  short: >-
+    A set of non-negative numbers, one per possible outcome, that add up to one. A language model outputs one over its whole vocabulary for every next token.
+  see: [softmax, logit]
+  home: foundations
+
+- id: logit
+  term: Logit
+  short: >-
+    A raw score a model gives to one possible output before the softmax turns all the scores into probabilities. Logits can be any real number.
+  see: [softmax, probability-distribution]
+  home: foundations
+
+- id: softmax
+  term: Softmax
+  short: >-
+    The function that turns a list of scores into probabilities by exponentiating each score and dividing by the sum of all of them.
+  see: [logit, probability-distribution, temperature]
+  home: foundations
+
+- id: derivative
+  term: Derivative
+  short: >-
+    How fast a quantity changes when one of its inputs changes a little: the slope of a function at a point.
+  see: [chain-rule, gradient]
+  home: foundations
+
+- id: chain-rule
+  term: Chain rule
+  short: >-
+    The rule that the slope of a chain of functions is the product of the slopes of each link. Backpropagation is the chain rule applied systematically.
+  see: [derivative, gradient, backpropagation]
+  home: foundations
+
+- id: gradient
+  term: Gradient
+  short: >-
+    The list of derivatives of one quantity, usually the loss, with respect to every parameter. It points in the direction in which the loss rises fastest.
+  see: [derivative, loss, backpropagation]
+  home: foundations
+
+- id: backpropagation
+  term: Backpropagation
+  short: >-
+    The method for computing the gradient of the loss with respect to every weight in a network, by applying the chain rule from the output backwards.
+  see: [chain-rule, gradient]
+  home: training
+
+- id: loss
+  term: Loss
+  short: >-
+    A single number that measures how wrong a model's predictions are on some data. Training adjusts the weights to make it smaller.
+  see: [cross-entropy, gradient]
+  home: training
+
+- id: cross-entropy
+  term: Cross-entropy loss
+  short: >-
+    For one prediction, minus the logarithm of the probability the model gave to the correct answer. It is small when the model was confident and right, and large when it was confident and wrong.
+  see: [loss, softmax]
+  home: training
+
+- id: parameter
+  term: Parameter
+  aka: [weight]
+  short: >-
+    A number inside a model that is learned during training. A model's size is usually given as its number of parameters.
+  see: [matrix, gradient]
+  home: neural-networks
+
+- id: token
+  term: Token
+  short: >-
+    The unit of text a language model reads and writes: a whole word, part of a word, a punctuation mark or a byte. Text is split into tokens before the model sees it.
+  see: [tokenizer, vocabulary, embedding]
+  home: data-and-tokens
+
+- id: tokenizer
+  term: Tokenizer
+  short: >-
+    The program that splits text into tokens and maps each token to its number in the vocabulary, and back again.
+  see: [token, bpe, vocabulary]
+  home: data-and-tokens
+
+- id: bpe
+  term: Byte pair encoding
+  aka: [BPE]
+  short: >-
+    A method for building a vocabulary by starting from single characters or bytes and repeatedly merging the most frequent adjacent pair into a new token [@sennrich2016-bpe].
+  see: [tokenizer, vocabulary]
+  home: data-and-tokens
+
+- id: vocabulary
+  term: Vocabulary
+  short: >-
+    The fixed list of tokens a model knows. Llama 3 uses a vocabulary of 128,000 tokens [@llama3-2024].
+  see: [token, tokenizer]
+  home: data-and-tokens
+
+- id: embedding
+  term: Embedding
+  short: >-
+    The vector a model uses to represent a token, looked up from a learned table with one row per token in the vocabulary.
+  see: [vector, token, vocabulary]
+  home: transformer
+
+- id: transformer
+  term: Transformer
+  short: >-
+    The neural network design used by large language models. It is a stack of identical layers, each combining attention, which mixes information between tokens, with a feed-forward block, which processes each token on its own [@vaswani2017].
+  see: [attention, feed-forward, layer]
+  home: transformer
+
+- id: layer
+  term: Layer
+  short: >-
+    One repeated block of a network. In a transformer, each layer reads the vectors for all tokens and writes an updated version of them.
+  see: [transformer, residual-stream]
+  home: transformer
+
+- id: attention
+  term: Attention
+  short: >-
+    The step in which each token's vector gathers information from the vectors of earlier tokens, weighted by how relevant each one appears to be.
+  see: [transformer, kv-cache, dot-product]
+  home: transformer
+
+- id: feed-forward
+  term: Feed-forward block
+  aka: [MLP, FFN]
+  short: >-
+    The part of a transformer layer that transforms each token's vector on its own with two or three large matrix multiplications. It holds most of a model's parameters.
+  see: [transformer, swiglu]
+  home: transformer
+
+- id: swiglu
+  term: SwiGLU
+  short: >-
+    A feed-forward design with three weight matrices instead of two, where one branch gates the other [@shazeer2020-glu]. Llama 3 uses it.
+  see: [feed-forward]
+  home: transformer
+
+- id: residual-stream
+  term: Residual stream
+  short: >-
+    The running vector for each token that every layer reads from and adds its output back into, so information can pass through many layers.
+  see: [layer, transformer]
+  home: transformer
+
+- id: gqa
+  term: Grouped-query attention
+  aka: [GQA]
+  short: >-
+    A form of attention in which several query heads share one set of keys and values, which shrinks the KV cache.
+  see: [attention, kv-cache]
+  home: inference
+
+- id: kv-cache
+  term: KV cache
+  short: >-
+    The stored keys and values of every earlier token, kept in memory during generation so the model does not recompute them for each new token.
+  see: [attention, gqa, decode]
+  home: inference
+
+- id: prefill
+  term: Prefill
+  short: >-
+    The first phase of generation, in which the model processes the whole prompt at once and fills the KV cache.
+  see: [decode, kv-cache]
+  home: inference
+
+- id: decode
+  term: Decode
+  short: >-
+    The second phase of generation, in which the model produces one token at a time, each step reading all the weights and the KV cache.
+  see: [prefill, kv-cache, memory-bound]
+  home: inference
+
+- id: sampling
+  term: Sampling
+  short: >-
+    Choosing the next token at random according to the model's probabilities, often after reshaping them with a temperature or cutting off unlikely tokens.
+  see: [temperature, top-p, softmax]
+  home: transformer
+
+- id: temperature
+  term: Temperature
+  short: >-
+    A number that the logits are divided by before the softmax. Below one it sharpens the distribution towards likely tokens; above one it flattens it [@holtzman2020-nucleus].
+  see: [sampling, softmax]
+  home: transformer
+
+- id: top-p
+  term: Top-p sampling
+  aka: [nucleus sampling]
+  short: >-
+    Sampling only from the smallest set of most likely tokens whose probabilities add up to at least p, after renormalising them [@holtzman2020-nucleus].
+  see: [sampling, temperature]
+  home: transformer
+
+- id: gpu
+  term: GPU
+  aka: [graphics processing unit, accelerator]
+  short: >-
+    A chip with thousands of simple arithmetic units working in parallel and very fast memory. Originally built for graphics, it now does most of the arithmetic of AI.
+  see: [hbm, tensor-core, memory-bound]
+  home: gpu
+
+- id: tensor-core
+  term: Tensor core
+  short: >-
+    A unit inside a modern NVIDIA GPU that performs small matrix multiplications in one step, much faster than ordinary arithmetic units.
+  see: [gpu, matrix-multiplication]
+  home: gpu
+
+- id: hbm
+  term: HBM
+  aka: [high-bandwidth memory]
+  short: >-
+    Stacked memory chips packaged right next to a GPU, giving it very high bandwidth. By its specification, the H100 SXM has 80 GB of it [@nvidia-h100-page].
+  see: [gpu, memory-bandwidth]
+  home: gpu
+
+- id: memory-bandwidth
+  term: Memory bandwidth
+  short: >-
+    How many bytes per second a chip can read from or write to its memory.
+  see: [hbm, memory-bound]
+  home: gpu
+
+- id: memory-bound
+  term: Memory-bound
+  short: >-
+    Limited by how fast data can be moved, not by how fast arithmetic can be done. The opposite is compute-bound.
+  see: [memory-bandwidth, decode]
+  home: gpu
+
+- id: peak-flops
+  term: Peak FLOP/s
+  short: >-
+    The highest arithmetic rate a chip can reach under ideal conditions, as stated by its maker. Real workloads achieve a fraction of it, and figures marked sparse count work that is only possible when many weights are exactly zero.
+  see: [mfu, flop]
+  home: gpu
+
+- id: mfu
+  term: Model FLOPs utilisation
+  aka: [MFU]
+  short: >-
+    The share of a chip's peak arithmetic rate that a training run actually uses for the model's own calculations.
+  see: [peak-flops, flop]
+  home: distributed-training
+
+- id: tdp
+  term: TDP
+  aka: [thermal design power]
+  short: >-
+    The maximum power a chip is designed to draw and its cooling to remove. The H100 SXM is rated up to 700 W [@nvidia-h100-page].
+  see: [gpu, pue]
+  home: energy
+
+- id: nvlink
+  term: NVLink
+  short: >-
+    NVIDIA's direct link between GPUs, much faster than the general-purpose connections in a server. In Llama 3 training, the eight GPUs in each server were joined by it [@llama3-2024].
+  see: [gpu]
+  home: datacentre
+
+- id: pue
+  term: PUE
+  aka: [power usage effectiveness]
+  short: >-
+    A datacentre's total power divided by the power that reaches its computing equipment. The excess goes mostly to cooling and power conversion.
+  see: [tdp]
+  home: energy
+
+- id: scaling-law
+  term: Scaling law
+  short: >-
+    A formula, fitted to experiments, that predicts how a model's loss falls as its size, its training data or its training compute grows.
+  see: [flop, parameter]
+  home: scaling-laws
+
+- id: training-compute
+  term: Training compute
+  short: >-
+    The total arithmetic used to train a model, counted in FLOPs. For a dense transformer it is close to six times the number of parameters times the number of training tokens [@kaplan2020].
+  see: [flop, scaling-law]
+  home: scaling-laws
+
+- id: mixture-of-experts
+  term: Mixture of experts
+  aka: [MoE]
+  short: >-
+    A design in which each token uses only some of a model's feed-forward blocks, chosen by a small router, so the total parameter count can be far larger than the count used per token.
+  see: [feed-forward, parameter]
+  home: transformer

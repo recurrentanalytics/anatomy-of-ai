@@ -23,6 +23,8 @@ export type PageEnv = {
   headings: { id: string; text: string; level: number }[];
   sources: Map<string, { title: string; status: string; kind: string }>;
   glossary: Map<string, { term: string; short: string }>;
+  /** 'key' shows the source key instead of a page-local number (glossary, explorers). */
+  citeLabel?: 'number' | 'key';
 };
 
 export function slugify(s: string) {
@@ -40,7 +42,7 @@ export function makeRenderer(hl: Highlighter) {
     highlight: (code, lang) => {
       const l = (lang || 'text').split(/\s+/)[0];
       try {
-        return hl.codeToHtml(code, { lang: l, theme: 'github-dark-dimmed' });
+        return hl.codeToHtml(code, { lang: l, theme: 'github-dark-high-contrast' });
       } catch {
         return `<pre><code>${esc(code)}</code></pre>`;
       }
@@ -92,6 +94,7 @@ export function makeRenderer(hl: Highlighter) {
     const end = state.src.indexOf(']', state.pos);
     if (end < 0) return false;
     if (!silent) {
+      state.pending = state.pending.replace(/\s+$/, ''); // hug the preceding word
       const t = state.push('cite', '', 0);
       t.content = state.src.slice(state.pos, end + 1);
     }
@@ -104,7 +107,7 @@ export function makeRenderer(hl: Highlighter) {
       if (k === 'derived') return `<span class="cite cite-derived" title="Calculated in the text">calc</span>`;
       if (k === 'assume') return `<span class="cite cite-assume" title="Illustrative assumption, not a measured fact">assumed</span>`;
       if (!env.citeOrder.includes(k)) env.citeOrder.push(k);
-      const n = env.citeOrder.indexOf(k) + 1;
+      const n = env.citeLabel === 'key' ? k : env.citeOrder.indexOf(k) + 1;
       const s = env.sources.get(k);
       const title = s ? `${s.title} (${s.status})${locators[j] ? ', ' + locators[j] : ''}` : k;
       return `<a class="cite cite-${s?.status ?? 'unknown'}" href="#/sources/${k}" title="${esc(title)}">${n}</a>`;
@@ -188,7 +191,10 @@ export function makeRenderer(hl: Highlighter) {
   };
 
   // Tables scroll horizontally on narrow screens
-  md.renderer.rules.table_open = () => '<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>';
+  md.renderer.rules.table_open = (_t, _i, _o, env: any) => {
+    env.tableCount = (env.tableCount ?? 0) + 1;
+    return `<div class="table-wrap" tabindex="0" role="region" aria-label="Table ${env.tableCount}"><table>`;
+  };
   md.renderer.rules.table_close = () => '</table></div>';
 
   return md;

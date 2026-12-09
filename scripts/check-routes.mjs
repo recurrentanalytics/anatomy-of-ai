@@ -2,7 +2,6 @@
 // Usage: node scripts/check-routes.mjs [--screens] [--base http://localhost:4173/]
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -15,12 +14,10 @@ fs.mkdirSync(path.join(OUT, 'screens'), { recursive: true });
 
 let server;
 if (!BASE) {
-  server = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'pipe' });
-  await new Promise((res, rej) => {
-    const t = setTimeout(() => rej(new Error('preview server did not start')), 20000);
-    server.stdout.on('data', (d) => { if (String(d).includes('4173')) { clearTimeout(t); res(); } });
-  });
-  BASE = 'http://localhost:4173/';
+  // Vite's own preview server, closed cleanly at the end (a spawned npx process can outlive the script).
+  const { preview } = await import('vite');
+  server = await preview({ preview: { port: 4173, strictPort: false }, logLevel: 'silent' });
+  BASE = server.resolvedUrls.local[0];
 }
 
 const idx = JSON.parse(fs.readFileSync('src/generated/index.json', 'utf8'));
@@ -84,7 +81,7 @@ if (SCREENS) {
 }
 
 await browser.close();
-server?.kill();
+await server?.close();
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify({ routes: results, problems }, null, 2));
 const real = problems.filter((p) => !(p.route === 'no-such-page' && p.type === 'render'));
 for (const p of real) console.log(`${p.route} [${p.type}] ${p.text}`);

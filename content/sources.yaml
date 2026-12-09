@@ -1,9 +1,214 @@
 # Every source the atlas cites. Fields:
 #   key       citation key, used as [@key]
 #   kind      paper | report | datasheet | model-card | docs | standard | regulation | book | dataset | news | marketing | blog | filing
-#   status    checked      read in the original; note says which section or page
+#   status    checked      read in the original; note says which section, table or page
 #             excerpt      seen only in search excerpts
 #             corroborated confirmed by independent sources; note says which and how
 #             to-check     not verified yet
 #   accessed  date the source was last read (required for checked)
-[]
+# Page numbers refer to the arXiv PDF.
+
+- key: kalamkar2019
+  title: A Study of BFLOAT16 for Deep Learning Training
+  authors: [Dhiraj Kalamkar, Dheevatsa Mudigere, Naveen Mellempudi, and others]
+  year: 2019
+  url: https://arxiv.org/abs/1905.12322
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Table 1 gives bit formats (sign, exponent, mantissa) FP32 1, 8, 23; FP16 1, 5, 10;
+    BFLOAT16 1, 8, 7, with max normal 3.40e38 (FP32), 6.55e4 (FP16), 3.38e38 (BF16). Abstract (p. 1):
+    BF16 range "is the same as that of IEEE 754 floating-point format (FP32)".
+
+- key: wang2019-bf16
+  title: "BFloat16: The secret to high performance on Cloud TPUs"
+  authors: [Shibo Wang, Pankaj Kanwar]
+  publisher: Google Cloud blog
+  year: 2019
+  url: https://cloud.google.com/blog/products/ai-machine-learning/bfloat16-the-secret-to-high-performance-on-cloud-tpus
+  kind: blog
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read via the fetch tool, verbatim quotes returned. Section "Bfloat16 semantics": "one sign bit, eight
+    exponent bits, and seven mantissa bits"; "the dynamic range of bfloat16 is identical to that of FP32."
+    Section "Choosing bfloat16": FP16 "typically requires special handling via techniques such as loss scaling".
+
+- key: micikevicius2022-fp8
+  title: FP8 Formats for Deep Learning
+  authors: [Paulius Micikevicius, Dusan Stosic, Neil Burgess, and others]
+  year: 2022
+  url: https://arxiv.org/abs/2209.05433
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract (p. 1): E4M3 is 4-bit exponent and 3-bit mantissa, E5M2 5-bit exponent and
+    2-bit mantissa; E4M3 does not represent infinities. Table 1 (p. 3): max normal 448 (E4M3) and 57,344 (E5M2).
+    p. 3: E4M3 recommended for weights and activations, E5M2 for gradients; exponent biases 7 and 15.
+
+- key: micikevicius2018-mixed
+  title: Mixed Precision Training
+  authors: [Paulius Micikevicius, Sharan Narang, Jonah Alben, and others]
+  publisher: ICLR 2018
+  year: 2018
+  url: https://arxiv.org/abs/1710.03740
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract (p. 1): half precision "nearly halves memory requirements"; proposes an FP32
+    master copy of weights and loss scaling. p. 3: "FP16 has 10 bits of mantissa"; gradients with exponents
+    below minus 24 become zero in FP16.
+
+- key: brown2020-gpt3
+  title: Language Models are Few-Shot Learners
+  authors: [Tom B. Brown, Benjamin Mann, Nick Ryder, and others]
+  publisher: NeurIPS 2020
+  year: 2020
+  url: https://arxiv.org/abs/2005.14165
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. p. 8: "All models were trained for a total of 300 billion tokens." Table D.1 (p. 46):
+    GPT-3 175B total train compute 3.64E+03 petaflop/s-days and 3.14E+23 flops, 174,600 million params,
+    300 billion tokens, 6 flops per parameter per token (forward 2, backward 4).
+
+- key: kaplan2020
+  title: Scaling Laws for Neural Language Models
+  authors: [Jared Kaplan, Sam McCandlish, Tom Henighan, and others]
+  year: 2020
+  url: https://arxiv.org/abs/2001.08361
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 2.1 and Table 1 (p. 6 to 7): N approximately 12 n_layer d_model squared non-embedding
+    parameters (eq. 2.1); C_forward approximately 2N plus an attention term (eq. 2.2); training compute
+    "C approximately 6N floating point operators per training token".
+
+- key: hoffmann2022-chinchilla
+  title: Training Compute-Optimal Large Language Models
+  authors: [Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, and others]
+  year: 2022
+  url: https://arxiv.org/abs/2203.15556
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract (p. 1): "for every doubling of model size the number of training tokens should
+    also be doubled"; Chinchilla has 70B parameters trained on 1.4 trillion tokens (p. 2). Appendix D.2
+    (p. 25): fitted E = 1.69, A = 406.4, B = 410.7, exponents 0.34 (N) and 0.28 (D).
+
+- key: llama3-2024
+  title: The Llama 3 Herd of Models
+  authors: [Llama Team, AI at Meta]
+  year: 2024
+  url: https://arxiv.org/abs/2407.21783
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Table 3 (p. 7): 8B has 32 layers, model dimension 4,096, FFN dimension 14,336, 32 attention
+    heads, 8 key/value heads; vocabulary 128,000 for all sizes; 405B has 126 layers, dimension 16,384.
+    p. 7: vocabulary combines 100K tiktoken tokens with 28K non-English tokens; English compression
+    improved from 3.17 to 3.94 characters per token; context window up to 128K tokens (p. 1).
+    p. 1: 405B pre-trained with 3.8 x 10^25 FLOPs on 15.6T text tokens. Section 3.3.1 (p. 9): up to 16K
+    H100 GPUs, each at 700W TDP with 80GB HBM3, eight GPUs per server joined by NVLink. Table 4 (p. 10):
+    380 to 430 TFLOPs per GPU, BF16 MFU 38% to 43%. Section 3.3.4 (p. 13): 466 job interruptions in a
+    54-day snapshot, 419 unexpected, about 78% attributed to confirmed or suspected hardware issues.
+
+- key: deepseek-v3-2024
+  title: DeepSeek-V3 Technical Report
+  authors: [DeepSeek-AI]
+  year: 2024
+  url: https://arxiv.org/abs/2412.19437
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract: 671B total parameters, 37B activated per token, 2.788M H800 GPU hours for full
+    training. Table 1 (p. 5): 2,664K pre-training, 119K context extension, 5K post-training GPU hours,
+    5.576M USD at an assumed rental price of 2 USD per H800 GPU hour. p. 5: costs "include only the official
+    training of DeepSeek-V3, excluding the costs associated with prior research and ablation experiments".
+    p. 4: pre-trained on 14.8T tokens.
+
+- key: vaswani2017
+  title: Attention Is All You Need
+  authors: [Ashish Vaswani, Noam Shazeer, Niki Parmar, and others]
+  publisher: NeurIPS 2017
+  year: 2017
+  url: https://arxiv.org/abs/1706.03762
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 3.1 (p. 3): N = 6 identical layers, d_model = 512. Section 3.2.1 (p. 4): dot products
+    are scaled by one over the square root of d_k because large dot products push the softmax into regions
+    with "extremely small gradients". Section 3.2.2 (p. 5): h = 8 heads.
+
+- key: sennrich2016-bpe
+  title: Neural Machine Translation of Rare Words with Subword Units
+  authors: [Rico Sennrich, Barry Haddow, Alexandra Birch]
+  publisher: ACL 2016
+  year: 2016
+  url: https://arxiv.org/abs/1508.07909
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 3.2 (p. 3): byte pair encoding "iteratively replaces the most frequent pair of
+    bytes in a sequence with a single, unused byte", adapted to merge characters into subword units.
+
+- key: holtzman2020-nucleus
+  title: The Curious Case of Neural Text Degeneration
+  authors: [Ari Holtzman, Jan Buys, Li Du, Maxwell Forbes, Yejin Choi]
+  publisher: ICLR 2020
+  year: 2020
+  url: https://arxiv.org/abs/1904.09751
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 3.1 (p. 4): the top-p vocabulary is the smallest set whose cumulative probability
+    is at least p. Section 3.3 (p. 6): temperature rescales logits before the softmax; low temperature
+    improves quality at the cost of diversity.
+
+- key: nvidia-h100-page
+  title: NVIDIA H100 Tensor Core GPU (product page, specifications table)
+  publisher: NVIDIA
+  year: 2026
+  url: https://www.nvidia.com/en-us/data-center/h100/
+  kind: marketing
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the page HTML. Specifications table, H100 SXM column: BFLOAT16 Tensor Core 1,979 teraFLOPS and
+    FP8 Tensor Core 3,958 teraFLOPS, both marked with an asterisk meaning "With sparsity"; FP32 67 teraFLOPS;
+    GPU memory 80GB; memory bandwidth 3.35TB/s; max TDP up to 700W (configurable); NVLink 900GB/s.
+
+- key: openai-tokens-help
+  title: What are tokens and how to count them?
+  publisher: OpenAI Help Center
+  year: 2026
+  url: https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them
+  kind: docs
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the page HTML. Section "Use rough estimates for English text": "1 token is approximately 4
+    characters. 1 token is approximately three-quarters of a word. 100 tokens are approximately 75 words."
+
+- key: shazeer2020-glu
+  title: GLU Variants Improve Transformer
+  authors: [Noam Shazeer]
+  year: 2020
+  url: https://arxiv.org/abs/2002.05202
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 2 (p. 2): FFN_SwiGLU(x, W, V, W2) = (Swish(xW) times xV) W2; "All of these layers
+    have three weight matrices, as opposed to two for the original FFN."
