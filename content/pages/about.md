@@ -18,7 +18,7 @@ Each source carries one of four labels.
 
 - **Checked** means the source was read in the original, and its entry says which section or page supports the claim.
 - **Corroborated** means the claim was confirmed by independent sources, and the entry says which ones and how.
-- **Excerpt** means the claim was seen only in a search excerpt, not in the full original.
+- **Excerpt** means only a summary, abstract or excerpt of the source was read, not the full original. The entry says which part.
 - **To check** means the source has not been verified yet.
 
 A label is never upgraded without the work behind it. If a claim cannot be supported, the claim or its number is removed.

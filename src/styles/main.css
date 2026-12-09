@@ -357,3 +357,37 @@ tr.dropped th, tr.dropped td { color: var(--muted); text-decoration: line-throug
 .superpos .controls label { display: flex; flex-direction: column; gap: 0.3rem; }
 .super-chart { width: 100%; height: auto; margin-top: 1rem; display: block; }
 .super-chart .tick { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
+
+/* atlas map and concept map */
+.atlas-map-wrap, .concept-wrap { overflow-x: auto; margin: 1.5rem 0; }
+.atlas-map { width: 100%; min-width: 760px; height: auto; display: block; font-family: var(--sans); }
+.atlas-map .row-label { fill: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.atlas-map .edge { fill: none; stroke: var(--line); stroke-width: 1.2; transition: opacity 0.15s; }
+.atlas-map .edge.on { stroke: var(--amber); stroke-width: 2; }
+.atlas-map .edge.dim { opacity: 0.15; }
+.atlas-map .node rect { fill: var(--bg-3); stroke: var(--line); }
+.atlas-map .node rect.kind-case { stroke: var(--teal); }
+.atlas-map .node rect.kind-deep { stroke: var(--accent-2); }
+.atlas-map .node rect.on { stroke: var(--amber); stroke-width: 2; }
+.atlas-map .node text { fill: var(--text); font-size: 11px; pointer-events: none; }
+.atlas-map .node.dim { opacity: 0.3; }
+.atlas-map .node:focus { outline: none; }
+.atlas-map .node:focus rect { stroke: var(--amber); stroke-width: 3; }
+.map-list { columns: 2 22rem; font-size: 0.92rem; }
+.map-list li { break-inside: avoid; margin-bottom: 0.4rem; }
+.concept-pick { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.concept-map { width: 100%; max-width: 840px; min-width: 600px; height: auto; display: block; margin: 0 auto; font-family: var(--sans); }
+.concept-map .cedge { stroke: var(--line); stroke-width: 1; }
+.concept-map .cedge.on { stroke: var(--accent); stroke-width: 1.6; }
+.concept-map .cnode rect { fill: var(--bg-3); stroke: var(--line); }
+.concept-map .cnode.inner rect { stroke: var(--accent); }
+.concept-map .cnode.centre rect { fill: color-mix(in srgb, var(--amber) 22%, var(--bg-3)); stroke: var(--amber); stroke-width: 2; }
+.concept-map .cnode text { fill: var(--text); font-size: 12px; pointer-events: none; }
+.concept-map .cnode.outer text { fill: var(--muted); font-size: 11px; }
+.concept-map .cnode:focus { outline: none; }
+.concept-map .cnode:focus rect { stroke: var(--amber); stroke-width: 3; }
+.concept-def { max-width: var(--measure); margin: 0 auto 2rem; }
+.concept-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem 2rem; }
+.concept-index h3 { font-size: 0.95rem; margin: 0.5rem 0 0.3rem; }
+.concept-index ul { list-style: none; padding: 0; margin: 0; font-size: 0.92rem; }
+.concept-index a[aria-current] { color: var(--amber); font-weight: 600; }

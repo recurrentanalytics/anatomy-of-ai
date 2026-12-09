@@ -115,6 +115,10 @@
     205.1B, 67B with 1.5T, 175B with 3.7T, 280B with 5.9T, 1T with 21.2T tokens (Approach 1). Table 1 and
     p. 2: Gopher 280B trained on 300B tokens; Chinchilla uses the same compute as Gopher with 70B parameters
     and 4x more data, and outperforms Gopher, GPT-3 and others (abstract). Gopher compute 5.76 x 10^23 FLOPs.
+    Abstract: MMLU 67.5%; Table 6: Chinchilla 67.6% versus Gopher 60.0% five-shot; substantially less compute for
+    fine-tuning and inference. Section 1: many models trained on about 300B tokens following Kaplan and GPT-3; Kaplan
+    implies 5.5x model and 1.8x tokens for 10x compute. Table 2: Kaplan a = 0.73, b = 0.27. Section 2: Kaplan used a
+    fixed token count and learning rate schedule; most Chinchilla runs over 500M parameters, most of Kaplan's under 100M.
     Section 3.4 (p. 7): all three approaches suggest scaling model size and data in roughly equal proportion;
     the third (parametric) approach predicts even smaller models being optimal at larger budgets. Table A3
     (Approach 3): 10B parameters optimal with 410.1B tokens, 67B with 4.1T tokens.
@@ -134,6 +138,8 @@
     heads, 8 key/value heads; vocabulary 128,000 for all sizes; 405B has 126 layers, dimension 16,384.
     p. 7: vocabulary combines 100K tiktoken tokens with 28K non-English tokens; English compression
     improved from 3.17 to 3.94 characters per token; context window up to 128K tokens (p. 1).
+    Section 3.4.2 (p. 14): long sequences are trained only in the final stages "because the compute in self-attention
+    layers grows quadratically in the sequence length"; context extended in increments up to 128K.
     p. 1: 405B pre-trained with 3.8 x 10^25 FLOPs on 15.6T text tokens. Section 3.3.1 (p. 9): up to 16K
     H100 GPUs, each at 700W TDP with 80GB HBM3, eight GPUs per server joined by NVLink. Table 4 (p. 10):
     380 to 430 TFLOPs per GPU, BF16 MFU 38% to 43%; layouts TP 8, PP 16, DP 64 on 8,192 GPUs and DP 128 on
@@ -143,11 +149,16 @@
     blamed on the smaller batch per DP group; no activation checkpointing at 8K sequences; gradients reduce-scattered
     in FP32. Section 3.3.3: NCCLX, network latency up to tens of microseconds. Section 3.3.4 (p. 13): 466 job interruptions in a
     54-day snapshot, 419 unexpected, about 78% attributed to confirmed or suspected hardware issues.
+    47 planned; only three needed significant manual intervention; over 90% effective training time. Table 5 (p. 12):
+    faulty GPU 148, GPU HBM3 72, software bug 54, network switch/cable 35, unplanned host maintenance 32, and smaller
+    causes; counts sum to 419 but the printed percentage for faulty GPUs (30.1%) does not match 148/419. Diurnal 1-2%
+    throughput variation from midday temperatures; power swings of tens of megawatts across the data centre.
     Section 6 (pp. 51 to 53): in BF16, 405B does not fit in one machine of 8 H100s and is served on 16 GPUs in two
     machines, TP 8 within and PP 2 across; micro-batching improves inference throughput. FP8 quantization of most
     feed-forward parameters and activations, which take roughly 50% of inference compute; attention not quantized,
     nor first and last layers; row-wise scaling, scale factors capped at 1200; benchmarks miss occasional corrupted
-    responses; reward scores on 100,000 responses show very limited impact; up to 50% higher prefill throughput.
+    responses; reward scores on 100,000 responses show very limited impact; up to 50% higher prefill throughput and a
+    substantially better throughput-latency trade-off during decoding.
     Section 3.4.1 (p. 14): 405B trained with AdamW, peak learning rate 8 x 10^-5, linear warm-up of 8,000
     steps, cosine decay to 8 x 10^-7 over 1,200,000 steps; batch of 4M tokens rising to 8M and then 16M.
     Section 3.2.1 (pp. 7 to 8): scaling-law runs between 6 x 10^18 and 10^22 FLOPs with models from 40M to 16B
@@ -179,6 +190,9 @@
     5.576M USD at an assumed rental price of 2 USD per H800 GPU hour. p. 5: costs "include only the official
     training of DeepSeek-V3, excluding the costs associated with prior research and ablation experiments".
     p. 4: pre-trained on 14.8T tokens.
+    p. 5: each trillion tokens takes 180K H800 GPU hours, 3.7 days on 2048 GPUs; pre-training completed in less than
+    two months. Abstract: no irrecoverable loss spikes and no rollbacks. Section 3.3 and p. 16: FP8 mixed precision
+    training; relative loss error versus BF16 stays below 0.25%. arXiv v1 posted December 2024.
     Sections 3.1 and 3.2 (pp. 11 to 12): 2048 H800 GPUs, 8 per node on NVLink and NVSwitch, InfiniBand between
     nodes; 16-way pipeline parallelism, 64-way expert parallelism spanning 8 nodes, ZeRO-1 data parallelism, no
     tensor parallelism; cross-node expert parallelism gives a computation-to-communication ratio of about 1:1,

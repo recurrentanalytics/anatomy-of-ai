@@ -5,7 +5,7 @@ export type Heading = { id: string; text: string; level: number };
 export type PageMeta = {
   id: string; kind: 'chapter' | 'case' | 'deep' | 'page'; title: string; summary?: string;
   number?: number; part?: string; asOf?: string; order?: number; related?: string[]; chapters?: string[];
-  headings: Heading[];
+  headings: Heading[]; links?: string[]; terms?: string[];
 };
 export type Ref = { kind: string; id: string; title: string };
 export type Source = {
@@ -33,6 +33,6 @@ export const routeFor = (r: { kind: string; id: string }) =>
 export const STATUS_LABEL: Record<string, string> = {
   checked: 'Checked: read in the original',
   corroborated: 'Corroborated: confirmed by independent sources',
-  excerpt: 'Excerpt: seen only in search excerpts',
+  excerpt: 'Excerpt: only a summary or excerpt was read',
   'to-check': 'To check: not yet verified',
 };

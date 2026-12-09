@@ -6,7 +6,8 @@ import { Home } from './routes/Home.tsx';
 import { Reader } from './routes/Reader.tsx';
 import { GlossaryIndex, TermPage } from './routes/Glossary.tsx';
 import { SourcesIndex, SourcePage } from './routes/Sources.tsx';
-import { Collection, Planned } from './routes/Collections.tsx';
+import { Collection } from './routes/Collections.tsx';
+import { AtlasMap, ConceptMap } from './routes/Maps.tsx';
 import { DepthControls, applyDepth } from './components/Depth.tsx';
 
 type Route = { path: string[] };
@@ -32,8 +33,8 @@ function View({ path }: Route) {
     case 'deep': return b ? <Reader kind="deep" id={b} section={c} /> : <Collection kind="deep" title="Hard ideas, slowly" intro="One long text per idea that people half-understand for years." />;
     case 'glossary': return b ? <TermPage id={b} /> : <GlossaryIndex />;
     case 'sources': return b ? <SourcePage id={b} /> : <SourcesIndex />;
-    case 'map': return <Reader kind="page" id="map" section={b} fallback={<Planned title="A geography of compute" />} />;
-    case 'concepts': return <Planned title="Concept map" />;
+    case 'map': return <AtlasMap />;
+    case 'concepts': return <ConceptMap id={b} />;
     case 'about': return <Reader kind="page" id="about" section={b} />;
     default: return <NotFound />;
   }

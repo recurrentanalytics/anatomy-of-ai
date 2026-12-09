@@ -259,7 +259,13 @@ function renderExplorer(v: unknown): unknown {
 const index = {
   explorers: renderExplorer(explorers),
   built: new Date().toISOString().slice(0, 10),
-  pages: pages.map((p) => ({ ...p.meta, headings: p.env.headings.filter((h) => h.level === 2) })),
+  pages: pages.map((p) => ({
+    ...p.meta,
+    headings: p.env.headings.filter((h) => h.level === 2),
+    // Pages this one links to in its text, for the atlas map.
+    links: [...new Set([...p.html.matchAll(/href="#\/(chapters|cases|deep)\/([\w-]+)"/g)].map((m) => `${m[1] === 'chapters' ? 'chapter' : m[1] === 'cases' ? 'case' : 'deep'}:${m[2]}`))].filter((l) => l !== `${p.meta.kind}:${p.meta.id}`),
+    terms: [...p.env.terms],
+  })),
   glossary: [...glossary.values()].map((g) => ({
     ...g,
     shortHtml: md.renderInline(g.short, glossEnv),
