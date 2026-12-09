@@ -84,3 +84,35 @@ console.log('explorer maths: all checks pass');
 
 if (fails || process.exitCode) process.exit(1);
 console.log('tokenizer maths: ok');
+
+// ---------------------------------------------------------------- attention and sampling
+{
+  const { attend, softmax, withTemperature, nucleus, drawMany } = await import('../src/explorers/attention-core.ts');
+  const check = (name: string, ok: boolean) => { if (!ok) { console.log(`FAIL ${name}`); process.exit(1); } };
+  const close = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+  check('softmax sums to one', close(softmax([1, 2, 3]).reduce((a, b) => a + b), 1));
+  const a = attend([0, 0], [[1, 0], [0, 1], [5, 5]], 1, true);
+  check('zero query attends evenly over visible keys', close(a.weights[0], 0.5) && close(a.weights[1], 0.5) && a.weights[2] === 0);
+  const b = attend([2, 0], [[1, 0], [0, 1]], 1, true);
+  check('scores are scaled by root d', close(b.scores[0], 2 / Math.SQRT2));
+  const P = withTemperature([2, 1, 0], 1);
+  const cold = withTemperature([2, 1, 0], 0.1);
+  check('low temperature sharpens', cold[0] > 0.99 && cold[0] > P[0]);
+  const n = nucleus([0.5, 0.3, 0.15, 0.05], 0.8);
+  check('nucleus keeps the smallest set reaching p', n.kept.join() === 'true,true,false,false' && close(n.probs[0], 0.625));
+  const c = drawMany(n.probs, 1000, 3);
+  check('draws never pick a cut token and add up', c[2] === 0 && c[3] === 0 && c[0] + c[1] === 1000 && c[0] > 550 && c[0] < 700);
+  console.log('attention and sampling maths: ok');
+}
+
+// The attention captions make claims about their presets; keep them true.
+{
+  const { attend } = await import('../src/explorers/attention-core.ts');
+  const share = (id: string) => {
+    const p: any = explorers.attention.presets[id].params;
+    const { weights } = attend(p.tokens[p.at].q.map((x: number) => x * p.sharp), p.tokens.map((t: any) => t.k), p.at, p.causal);
+    return weights[1] + weights[5]; // cat + mat
+  };
+  if (share('default') <= 0.5 || share('sharp') <= 0.85) { console.log('FAIL attention captions no longer match presets'); process.exit(1); }
+  console.log('attention captions: ok');
+}

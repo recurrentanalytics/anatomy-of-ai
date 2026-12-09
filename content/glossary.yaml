@@ -421,3 +421,25 @@
     When test questions from a benchmark appear in a model's training data, so a good score may reflect memory rather than skill [@brown2020-gpt3].
   see: [data-mix]
   home: data-and-tokens
+
+- id: attention-head
+  term: Attention head
+  short: >-
+    One of several attention operations run side by side in a layer, each with its own learned query, key and value matrices, so different heads can look for different things [@vaswani2017].
+  see: [attention, gqa]
+  home: transformer
+
+- id: causal-mask
+  term: Causal mask
+  short: >-
+    The rule in a language model's attention that a token may look only at itself and earlier tokens, never later ones, enforced by setting the scores for later positions to minus infinity before the softmax [@vaswani2017].
+  see: [attention]
+  home: transformer
+
+- id: rope
+  term: Rotary position embedding
+  aka: [RoPE]
+  short: >-
+    A way of telling attention where tokens are, by rotating each query and key vector by an angle that depends on its position, so attention scores depend on how far apart two tokens are [@su2021-rope].
+  see: [attention]
+  home: transformer

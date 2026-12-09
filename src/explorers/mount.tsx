@@ -18,6 +18,8 @@ const components: Record<string, () => Promise<{ default: ComponentType<Explorer
   backprop: () => import('./Backprop.tsx'),
   memory: () => import('./MemoryCalc.tsx'),
   tokenizer: () => import('./Tokenizer.tsx'),
+  attention: () => import('./Attention.tsx'),
+  sampling: () => import('./Sampling.tsx'),
 };
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {

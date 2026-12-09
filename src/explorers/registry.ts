@@ -252,12 +252,54 @@ const tokenizer: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- attention
+const attTokens = [
+  { t: 'The', k: [-0.5, -0.6], q: [0.2, 0.2] },
+  { t: 'cat', k: [1.0, 0.3], q: [0.2, 0.9] },
+  { t: 'sat', k: [0.1, 1.0], q: [1.2, -0.3] },
+  { t: 'on', k: [-0.7, -0.1], q: [0.2, 0.2] },
+  { t: 'the', k: [-0.6, -0.4], q: [0.2, 0.2] },
+  { t: 'mat', k: [0.9, 0.1], q: [0.2, 0.9] },
+  { t: 'and', k: [-0.2, -0.7], q: [0.2, 0.2] },
+  { t: 'it', k: [0.3, -0.2], q: [1.0, 0.3] },
+];
+const attention: ExplorerDef<any> = {
+  title: 'Attention, by hand',
+  chapter: 'transformer',
+  summary: 'One attention head over one short sentence. Each word has a key, and the word doing the looking has a query; their dot products decide how much of each word it takes in.',
+  leavesOut:
+    'The vectors here have two numbers each and were set by hand so the picture is readable. In a trained model they have dozens to hundreds of numbers per head, are computed from each token’s vector by learned matrices, and no one chooses what a head looks for. A real layer also runs many heads side by side, and the values are vectors of their own, not shown here.',
+  presets: {
+    default: { label: 'Looking for a noun', caption: 'The query of “it” points the same way as the keys of the nouns, so most of its attention goes to “cat” and “mat”. Attention alone cannot tell which one “it” means; that takes more layers and more context.', params: { tokens: attTokens, at: 7, sharp: 2, causal: true } },
+    flat: { label: 'No preference', caption: 'With the query set to zero every score is zero, and attention spreads evenly over every word it is allowed to see.', params: { tokens: attTokens, at: 7, sharp: 0, causal: true } },
+    sharp: { label: 'A strong query', caption: 'Scaling the query up makes the scores more extreme. Weak matches fade to almost nothing and the best matches take nearly all the weight.', params: { tokens: attTokens, at: 7, sharp: 5, causal: true } },
+    mask: { label: 'The causal mask', caption: 'An early word can only look at itself and what came before. Untick the mask to see what it would do if it could read ahead, which a model generating text one token at a time never can.', params: { tokens: attTokens, at: 2, sharp: 2, causal: true } },
+  },
+};
+
+// ---------------------------------------------------------------- sampling
+const sampling: ExplorerDef<any> = {
+  title: 'Choosing the next token',
+  chapter: 'transformer',
+  summary: 'A model’s scores for the next word, turned into probabilities. Temperature reshapes them and top-p cuts off the unlikely tail before one word is drawn at random.',
+  leavesOut:
+    'The scores are invented for illustration. A real model scores every token in its vocabulary, tens of thousands or more, and the tail of unlikely tokens is far longer than shown here, which is exactly why cutting it off matters.',
+  presets: {
+    default: { label: 'Plain sampling', caption: 'At temperature one with no cut-off, words are drawn in proportion to the model’s probabilities [@assume].', params: { prompt: 'The cat sat on the', words: ['mat', 'floor', 'sofa', 'chair', 'bed', 'roof', 'windowsill', 'keyboard', 'moon', 'banana'], logits: [4.0, 3.2, 2.9, 2.5, 2.2, 1.2, 1.0, 0.6, -1.0, -2.0], T: 1, topP: 1, draws: 100 } },
+    cold: { label: 'Low temperature', caption: 'Dividing the scores by a small temperature exaggerates their differences, so the top word wins almost every time.', params: { prompt: 'The cat sat on the', words: ['mat', 'floor', 'sofa', 'chair', 'bed', 'roof', 'windowsill', 'keyboard', 'moon', 'banana'], logits: [4.0, 3.2, 2.9, 2.5, 2.2, 1.2, 1.0, 0.6, -1.0, -2.0], T: 0.3, topP: 1, draws: 100 } },
+    hot: { label: 'High temperature', caption: 'A large temperature flattens the distribution, and unlikely words such as “moon” start to appear.', params: { prompt: 'The cat sat on the', words: ['mat', 'floor', 'sofa', 'chair', 'bed', 'roof', 'windowsill', 'keyboard', 'moon', 'banana'], logits: [4.0, 3.2, 2.9, 2.5, 2.2, 1.2, 1.0, 0.6, -1.0, -2.0], T: 1.8, topP: 1, draws: 100 } },
+    nucleus: { label: 'Top-p', caption: 'Nucleus sampling keeps only the most likely words that together cover most of the probability, then renormalises them, so the long tail can never be drawn [@holtzman2020-nucleus].', params: { prompt: 'The cat sat on the', words: ['mat', 'floor', 'sofa', 'chair', 'bed', 'roof', 'windowsill', 'keyboard', 'moon', 'banana'], logits: [4.0, 3.2, 2.9, 2.5, 2.2, 1.2, 1.0, 0.6, -1.0, -2.0], T: 1.8, topP: 0.8, draws: 100 } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
   backprop,
   memory,
   tokenizer,
+  attention,
+  sampling,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

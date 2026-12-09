@@ -91,7 +91,7 @@
   accessed: 2026-12-09
   note: >-
     Read the PDF. Section 2.1 and Table 1 (p. 6 to 7): N approximately 12 n_layer d_model squared non-embedding
-    parameters (eq. 2.1); C_forward approximately 2N plus an attention term (eq. 2.2); training compute
+    parameters (eq. 2.1); C_forward approximately 2N + 2 n_layer n_ctx d_model (eq. 2.2), the second term counting the attention mask (Table 1); p. 7: this context-dependent term is a small fraction when d_model > n_ctx / 12; training compute
     "C approximately 6N floating point operators per training token".
 
 - key: hoffmann2022-chinchilla
@@ -321,3 +321,33 @@
     Read the PDF. Section 2.2 (p. 4): for ReLU networks, initialise weights from a zero-mean Gaussian with
     standard deviation the square root of 2 over n_l (inputs per unit), and biases at zero, so that signals
     neither explode nor vanish with depth.
+
+- key: ainslie2023-gqa
+  title: "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints"
+  authors: [Joshua Ainslie, James Lee-Thorp, Michiel de Jong, Yury Zemlyanskiy, Federico Lebrón, Sumit Sanghai]
+  publisher: EMNLP 2023
+  year: 2023
+  url: https://arxiv.org/abs/2305.13245
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract and section 1 (p. 1): multi-query attention uses a single key-value head and speeds up
+    decoder inference but can lose quality; decoding is bottlenecked by memory bandwidth for loading weights and
+    all keys and values. Section 2.2 (p. 2): grouped-query attention divides query heads into G groups that each
+    share one key head and one value head; GQA-1 is multi-query, GQA-H is multi-head. Table 1: for T5 XXL uptrained with 5% of pre-training compute,
+    GQA-8 inference time 0.28 s per sample against 1.51 s for multi-head, with average performance 47.1 against 47.2.
+
+- key: su2021-rope
+  title: "RoFormer: Enhanced Transformer with Rotary Position Embedding"
+  authors: [Jianlin Su, Yu Lu, Shengfeng Pan, Ahmed Murtadha, Bo Wen, Yunfeng Liu]
+  year: 2021
+  url: https://arxiv.org/abs/2104.09864
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract (p. 1): rotary position embedding (RoPE) encodes absolute position with a rotation
+    matrix while making self-attention depend explicitly on relative position; dependency decays with
+    increasing relative distance. Section 1 (p. 2): key idea is multiplying the context representations by a
+    rotation matrix.
