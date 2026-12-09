@@ -469,6 +469,54 @@ const speculative: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- cost and energy per token
+const costBase = {
+  ...serveBase,
+  batch: 64,
+  price: { value: 2, cite: 'deepseek-v3-2024' },
+  busy: 0.5,
+  serverKW: { value: 10.2, cite: 'nvidia-dgx-h100' },
+  load: 0.8,
+  pue: { value: 1.09, cite: 'google-pue' },
+  tokensPerAnswer: 500,
+  measured: { label: 'Google, median Gemini Apps text prompt, measured', value: 0.24, cite: 'elsworth2025-google' },
+};
+const tokenCostDef = (mode: 'cost' | 'energy'): ExplorerDef<any> => ({
+  title: mode === 'cost' ? 'What a token costs' : 'The energy in an answer',
+  chapter: mode === 'cost' ? 'economics' : 'energy',
+  summary: mode === 'cost'
+    ? 'Rent GPUs by the hour, serve a model on them, and see what each million generated tokens costs. Batching and keeping the GPUs busy matter more than almost anything else.'
+    : 'Follow the power of a serving GPU into the tokens it generates. See the energy of one token and of a whole answer, and compare it with a measured figure.',
+  leavesOut:
+    'Speeds are the lower bounds from the serving explorer, so real costs and energy per token are higher. The rental price is the figure DeepSeek assumed per H800 GPU-hour for its own cost estimate, used here for an H100; it is not a market quote [@deepseek-v3-2024]. Each GPU is charged an eighth of a DGX H100 at its maximum draw [@nvidia-dgx-h100], scaled by an assumed average load [@assume]. Idle time costs money but its energy is not counted. Prefill, the prompt, is ignored, and the answer length is an assumption [@assume]. Staff, software and the cost of training are left out.',
+  presets: mode === 'cost' ? {
+    default: { label: 'A small model, well batched', caption: 'Llama 3 8B serving sixty-four conversations on one GPU, busy half the time, costs well under a dollar per million tokens at this price [@derived].', params: { ...costBase, mode } },
+    alone: { label: 'One user at a time', caption: 'The same GPU serving one conversation at a time. The hourly price is the same, but each token costs about twenty times more [@derived].', params: { ...costBase, mode, batch: 1 } },
+    big: { label: 'A large model', caption: 'Llama 3 405B in FP8 on a server of eight GPUs, with sixteen conversations at once. Bigger models cost more per token because every token reads more weights [@derived].', params: { ...costBase, mode, model: 'llama3-405b', gpus: 8, weightBytes: 1, batch: 16 } },
+  } : {
+    default: { label: 'A small model, well batched', caption: 'Llama 3 8B with sixty-four conversations on one GPU. An answer of five hundred tokens takes a few hundredths of a watt-hour by this estimate [@derived].', params: { ...costBase, mode } },
+    alone: { label: 'One user at a time', caption: 'With one conversation per GPU, the same power is spread over far fewer tokens, and the energy per answer rises about twentyfold [@derived].', params: { ...costBase, mode, batch: 1 } },
+    big: { label: 'A large model', caption: 'Llama 3 405B in FP8 on eight GPUs. Answers cost more than a watt-hour by this estimate, several times Google\'s measured median prompt [@derived].', params: { ...costBase, mode, model: 'llama3-405b', gpus: 8, weightBytes: 1, batch: 16 } },
+  },
+});
+const tokencost = tokenCostDef('cost');
+const answerenergy = tokenCostDef('energy');
+
+// ---------------------------------------------------------------- superposition
+const superpositionDef: ExplorerDef<any> = {
+  title: 'More features than dimensions',
+  chapter: 'safety-governance',
+  summary: 'Store many features as directions in a space with fewer dimensions, then read each one back with a dot product. See how much they interfere, and how sparsity makes it work.',
+  leavesOut:
+    'Feature directions here are random. A trained model arranges them to interfere less, and filters the read-out with nonlinearities instead of one fixed threshold [@elhage2022-superposition]. Every feature is given the same strength and the same chance of being active. The interference is treated as the sum of independent overlaps, a good approximation when many features are active [@derived].',
+  presets: {
+    default: { label: 'As many features as dimensions', caption: 'Sixty-four random directions in sixty-four dimensions are not quite at right angles, so reading one feature picks up a little of the others [@derived].', params: { dims: 64, features: 64, active: 3, threshold: 0.5 } },
+    sparse: { label: 'A thousand sparse features', caption: 'Sixteen times more features in the same space. Each read is just as clean, because only a few features are ever active at once, but with so many absent features, about two per input read as present by mistake [@derived].', params: { dims: 64, features: 1000, active: 3, threshold: 0.5 } },
+    dense: { label: 'A thousand busy features', caption: 'The same thousand features, but fifty active at once. The interference swamps the signal and nothing can be read reliably [@derived].', params: { dims: 64, features: 1000, active: 50, threshold: 0.5 } },
+    wide: { label: 'A million features in a wide space', caption: 'In 4,096 dimensions, the width of Llama 3 8B [@llama3-2024], a million random directions with thirty active at once can still be read with almost no mistakes [@derived].', params: { dims: 4096, features: 1000000, active: 30, threshold: 0.5 } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
@@ -485,6 +533,9 @@ export const explorers: Record<string, ExplorerDef<any>> = {
   parallel,
   serving,
   speculative,
+  tokencost,
+  answerenergy,
+  superposition: superpositionDef,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

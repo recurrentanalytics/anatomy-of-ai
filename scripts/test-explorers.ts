@@ -251,3 +251,39 @@ console.log('tokenizer maths: ok');
   if (expectedTokens(0, 5) !== 1 || expectedTokens(1, 5) !== 6) fail('limits: no accepted guesses gives one token, all accepted gives gamma + 1');
   console.log('speculative decoding: ok');
 }
+
+// ---------------------------------------------------------------- cost and energy per token
+{
+  const { tokenCost } = await import('../src/explorers/tokencost-core.ts');
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  const run = (ex: string, id: string) => { const q: any = (explorers as any)[ex].presets[id].params, g = q.gpu; return tokenCost(q.models[q.model], { gpus: q.gpus, memGB: g.memGB.value, bwTBs: g.bwTBs.value, peakTflops: g.peakTflops.value, weightBytes: q.weightBytes, kvBytes: q.kvBytes, context: q.context, batch: q.batch, pricePerGpuHour: q.price.value, busy: q.busy, gpuKW: q.serverKW.value / 8 * q.load, pue: q.pue.value, tokensPerAnswer: q.tokensPerAnswer }); };
+  const d = run('tokencost', 'default'), a = run('tokencost', 'alone'), b = run('tokencost', 'big');
+  if (!(d.perMillion < 1) || Math.abs(d.perMillion - 0.26) > 0.01) fail('default: well under a dollar, about 0.26');
+  if (Math.abs(a.perMillion / d.perMillion - 20) > 2) fail('alone: about twenty times more');
+  if (!b.fits || Math.abs(b.perMillion - 9) > 0.5) fail('big: about 9 dollars per million');
+  if (Math.abs(15.6e12 * b.perMillion / 1e6 / 1e6 - 140) > 5) fail('serving 15.6T tokens costs about 140 million');
+  const e = run('answerenergy', 'default'), ea = run('answerenergy', 'alone'), eb = run('answerenergy', 'big');
+  if (!(e.whPerAnswer > 0.01 && e.whPerAnswer < 0.1)) fail('energy default: a few hundredths of a watt-hour');
+  if (Math.abs(ea.whPerAnswer / e.whPerAnswer - 21) > 2) fail('energy alone: about twentyfold');
+  if (!(eb.whPerAnswer > 1 && eb.whPerAnswer / 0.24 > 3)) fail('energy big: over a watt-hour, several times 0.24');
+  console.log('token cost and energy: ok');
+}
+
+// ---------------------------------------------------------------- superposition
+{
+  const { superposition } = await import('../src/explorers/superposition-core.ts');
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  const P: any = (explorers as any).superposition.presets;
+  const r = (id: string) => superposition(P[id].params);
+  if (Math.abs(r('sparse').sigma - r('default').sigma) > 1e-12 || Math.abs(r('sparse').falsePerInput - 2.3) > 0.1) fail('sparse: same spread, about two false features per input');
+  if (!(r('dense').falseAlarm > 0.2)) fail('dense: interference swamps the signal');
+  if (!(r('wide').falsePerInput < 0.01)) fail('wide: almost no mistakes');
+  if (Math.abs(Math.sqrt(2 / (Math.PI * 4096)) - 0.012) > 0.0005 || Math.abs(Math.sqrt(30 / 4096) - 0.09) > 0.005) fail('chapter calc: 0.012 and 0.09');
+  // mean squared cosine of random unit vectors is 1/d: Monte Carlo check
+  let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const d = 32; let acc = 0; const N = 4000;
+  for (let i = 0; i < N; i++) { const u = Array.from({ length: d }, gauss), v = Array.from({ length: d }, gauss); const dot = u.reduce((s, x, j) => s + x * v[j], 0); const nu = Math.hypot(...u), nv = Math.hypot(...v); acc += (dot / nu / nv) ** 2; }
+  if (Math.abs(acc / N - 1 / d) > 0.004) fail(`mean squared cosine ${acc / N} vs ${1 / d}`);
+  console.log('superposition: ok');
+}

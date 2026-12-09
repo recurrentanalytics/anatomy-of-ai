@@ -676,3 +676,69 @@
     Letting a small, fast model guess several next tokens and having the large model check them all in one pass, keeping the guesses it would have produced itself. The output is the same; it arrives sooner.
   see: [decode, sampling]
   home: inference
+
+- id: gpu-hour
+  term: GPU-hour
+  short: >-
+    One GPU used for one hour. Training and serving are often costed by counting GPU-hours and multiplying by a price per hour.
+  see: [training-compute]
+  home: economics
+
+- id: gross-margin
+  term: Gross margin
+  short: >-
+    The share of a company's sales left after the direct cost of making and delivering what it sold. It still has to pay for research, operations and taxes out of what remains.
+  see: [gpu-hour]
+  home: economics
+
+- id: export-controls
+  term: Export controls
+  short: >-
+    Government rules requiring a licence to send certain goods, software or technology abroad. Advanced AI chips, high bandwidth memory and chipmaking tools are subject to them.
+  see: [gross-margin]
+  home: safety-governance
+
+- id: measurement-boundary
+  term: Measurement boundary
+  short: >-
+    What an energy or emissions figure includes: for example only the busy accelerators, or also host machines, idle capacity and the building's cooling. Different boundaries give very different numbers for the same work.
+  see: [pue]
+  home: energy
+
+- id: location-based-emissions
+  term: Location-based emissions
+  aka: [market-based emissions]
+  short: >-
+    Emissions counted with the average carbon intensity of the local grid. Market-based accounting instead credits clean electricity a company has bought, and can be zero for the same consumption.
+  see: [measurement-boundary]
+  home: energy
+
+- id: interpretability
+  term: Interpretability
+  aka: [mechanistic interpretability]
+  short: >-
+    Research that tries to understand how a model computes its outputs by examining its internal activations and weights, not just its behaviour.
+  see: [superposition, sparse-autoencoder]
+  home: safety-governance
+
+- id: superposition
+  term: Superposition
+  short: >-
+    Representing more features than a layer has dimensions, by giving each feature a direction that is nearly, but not exactly, at right angles to the others. It works when few features are active at once.
+  see: [interpretability, sparse-autoencoder]
+  home: safety-governance
+
+- id: sparse-autoencoder
+  term: Sparse autoencoder
+  aka: [SAE, dictionary learning]
+  short: >-
+    A small network trained to rewrite a model's activations as a combination of a few directions out of a very large learned set, in the hope that each direction is one interpretable feature.
+  see: [superposition, interpretability]
+  home: safety-governance
+
+- id: alignment
+  term: Alignment
+  short: >-
+    Making an AI system pursue the goals and follow the values its developers and users intend, including in situations its training did not cover.
+  see: [rlhf, interpretability]
+  home: safety-governance

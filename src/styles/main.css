@@ -351,3 +351,9 @@ tr.dropped th, tr.dropped td { color: var(--muted); text-decoration: line-throug
 .specbars .bar span { display: block; height: 100%; background: color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 2px; }
 .specbars li.on .bar span { background: var(--amber); }
 .specbars li.on .k, .specbars li.on .v { color: var(--text); font-weight: 600; }
+
+/* superposition */
+.superpos .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem 1.25rem; }
+.superpos .controls label { display: flex; flex-direction: column; gap: 0.3rem; }
+.super-chart { width: 100%; height: auto; margin-top: 1rem; display: block; }
+.super-chart .tick { fill: var(--muted); font-size: 10px; font-family: var(--sans); }

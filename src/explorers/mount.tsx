@@ -28,6 +28,9 @@ const components: Record<string, () => Promise<{ default: ComponentType<Explorer
   parallel: () => import('./Parallel.tsx'),
   serving: () => import('./Serving.tsx'),
   speculative: () => import('./Speculative.tsx'),
+  tokencost: () => import('./TokenCost.tsx'),
+  answerenergy: () => import('./TokenCost.tsx'),
+  superposition: () => import('./Superposition.tsx'),
 };
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {

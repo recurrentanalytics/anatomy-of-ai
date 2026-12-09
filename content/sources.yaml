@@ -711,3 +711,273 @@
     (1 - alpha^(gamma+1)). c was below 0.05 in their experiments. Table 2: T5-small draft, translation, greedy,
     gamma 7, alpha 0.75, 3.4X; T5-large, alpha 0.82, 1.7X. Table 4: expected 3.2 vs measured 3.4 (c 0.02); 2.5 vs
     1.7 for T5-large (c 0.11).
+
+- key: cottier2024-costs
+  title: "The Rising Costs of Training Frontier AI Models"
+  authors: [Ben Cottier, Robi Rahman, Loredana Fattorini, Nestor Maslej, Tamay Besiroglu, David Owen]
+  publisher: arXiv
+  year: 2024
+  url: https://arxiv.org/abs/2405.21015
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF (v2, 7 Feb 2025). Abstract: amortized cost of training the most compute-intensive models grew 2.4x
+    per year since 2016 (90% CI 2.0x to 2.9x); server components 15-22%, cluster interconnect 9-13%, energy 2-6%;
+    largest runs to cost more than a billion dollars by 2027 if the trend continues. Section 1: GPT-4 at $40M and
+    Gemini Ultra at $30M (amortized hardware plus energy); cloud-price approach gives 2.5x per year and costs about
+    twice as large. R&D staff including equity 29% to 49% of total for four models, 19% to 33% without equity;
+    hardware 47-64%. Section 2.1: hardware depreciated at 0.14 orders of magnitude per year, so a run one year after
+    release is valued at about 72% of acquisition cost.
+
+- key: nvidia-results-q3fy27
+  title: "NVIDIA Announces Financial Results for Third Quarter Fiscal 2027"
+  authors: [NVIDIA]
+  publisher: NVIDIA Newsroom
+  year: 2026
+  url: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027
+  kind: report
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the press release (17 November 2026). Quarter ended 25 October 2026: revenue $115.8 billion, up 103% from a
+    year ago; Data Center revenue $107.6 billion, up 110%; GAAP gross margin 74.8%. Outlook assumes no Data Center
+    compute revenue from China.
+
+- key: nvidia-results-q4fy26
+  title: "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026"
+  authors: [NVIDIA]
+  publisher: NVIDIA Newsroom
+  year: 2026
+  url: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026
+  kind: report
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the press release (25 February 2026). Fiscal 2026 (ended 25 January 2026): revenue $215.9 billion, up 65%;
+    Data Center full-year revenue $193.7 billion, up 68%; GAAP gross margin 71.1% for the year.
+
+- key: nvidia-results-q4fy25
+  title: "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2025"
+  authors: [NVIDIA]
+  publisher: NVIDIA Newsroom
+  year: 2025
+  url: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2025
+  kind: report
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the press release (26 February 2025). Fiscal 2025 revenue $130.5 billion, up 114%; fourth-quarter Data
+    Center revenue $35.6 billion.
+
+- key: llama31-card
+  title: "Llama 3.1 Model Card"
+  authors: [Meta]
+  publisher: Meta, GitHub meta-llama/llama-models
+  year: 2024
+  url: https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md
+  kind: model-card
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the raw file. Training Energy Use: 39.3M GPU hours in total on H100-80GB (TDP 700W); 405B used 30.84M GPU
+    hours, 70B 7.0M, 8B 1.46M. Location-based emissions 11,390 t CO2eq in total, 8,930 for 405B; market-based 0
+    because Meta matches its electricity use with renewable energy.
+
+- key: elsworth2025-google
+  title: "Measuring the Environmental Impact of Delivering AI at Google Scale"
+  authors: [Cooper Elsworth, Keguo Huang, David Patterson, Ian Schneider, Robert Sedivy, Savannah Goodman, Ben Townsend, Parthasarathy Ranganathan, Jeff Dean, Amin Vahdat, Ben Gomes, James Manyika]
+  publisher: arXiv
+  year: 2025
+  url: https://arxiv.org/abs/2508.15734
+  kind: report
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF (v1, 21 Aug 2025). Median Gemini Apps text prompt, May 2025: 0.24 Wh, 0.03 gCO2e, 0.26 mL of water;
+    33x energy and 44x carbon reduction over one year. Section 4.1: accelerators 0.14 Wh (58%), host CPU and DRAM
+    0.06 Wh (25%), idle machines and data centre overhead 0.02 Wh each (10% and 8%); a narrower existing approach
+    gives 0.10 Wh, 2.4 times less. Figure 2: estimates for Llama 3.1 70B range from about 580 to 3,600 prompts per kWh.
+    Written by Google about its own service.
+
+- key: patterson2021-carbon
+  title: "Carbon Emissions and Large Neural Network Training"
+  authors: [David Patterson, Joseph Gonzalez, Quoc Le, Chen Liang, Lluis-Miquel Munguia, Daniel Rothchild, David So, Maud Texier, Jeff Dean]
+  publisher: arXiv
+  year: 2021
+  url: https://arxiv.org/abs/2104.10350
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Table 4: GPT-3 training estimated at 1,287 MWh and 552 tCO2e.
+
+- key: eia-epm-1-1
+  title: "Electric Power Monthly, Table 1.1: Net Generation by Energy Source"
+  authors: [U.S. Energy Information Administration]
+  publisher: EIA
+  year: 2026
+  url: https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_1_01
+  kind: dataset
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the table (2016 to September 2026). Total generation at utility-scale facilities: 4,425,029 thousand MWh in
+    2025, 4,308,634 in 2024, 4,183,270 in 2023; small-scale solar adds 93,041 thousand MWh in 2025.
+
+- key: bis-2024-hbm
+  title: "Foreign-Produced Direct Product Rule Additions, and Refinements to Controls for Advanced Computing and Semiconductor Manufacturing Items (89 FR 96790)"
+  authors: [Bureau of Industry and Security]
+  publisher: Federal Register
+  year: 2024
+  url: https://www.federalregister.gov/documents/2024/12/05/2024-28270
+  kind: regulation
+  status: excerpt
+  accessed: 2026-12-09
+  note: >-
+    Read the abstract only (5 December 2024): new controls on semiconductor manufacturing equipment, foreign direct
+    product rules against producing advanced-node ICs, and new controls on certain high bandwidth memory.
+
+- key: bis-2025-diffusion
+  title: "Framework for Artificial Intelligence Diffusion (90 FR 4544)"
+  authors: [Bureau of Industry and Security]
+  publisher: Federal Register
+  year: 2025
+  url: https://www.federalregister.gov/documents/2025/01/15/2025-00636
+  kind: regulation
+  status: excerpt
+  accessed: 2026-12-09
+  note: >-
+    Read the abstract only (15 January 2025): revised controls on advanced computing ICs and a new control on the
+    model weights of certain advanced closed-weight dual-use AI models, with license exceptions for destinations
+    that do not raise concerns.
+
+- key: bis-2026-h200
+  title: "Revision to License Review Policy for Advanced Computing Commodities (91 FR 1684)"
+  authors: [Bureau of Industry and Security]
+  publisher: Federal Register
+  year: 2026
+  url: https://www.federalregister.gov/documents/2026/01/15/2026-00789
+  kind: regulation
+  status: excerpt
+  accessed: 2026-12-09
+  note: >-
+    Read the abstract only (15 January 2026): license review for exports to China and Macau of the Nvidia H200 and
+    less advanced chips changes from a presumption of denial to case-by-case, subject to certifications on US supply,
+    foundry capacity, security and third-party testing.
+
+- key: bis-2026-remote
+  title: "Addressing Remote Access to Advanced Semiconductors (91 FR 74970)"
+  authors: [Department of Commerce]
+  publisher: Federal Register
+  year: 2026
+  url: https://www.federalregister.gov/documents/2026/11/19/2026-23529
+  kind: regulation
+  status: excerpt
+  accessed: 2026-12-09
+  note: >-
+    Read the abstract only (19 November 2026): restrictions on exports to overseas data centres that remotely supply
+    significant compute to companies headquartered in Country Group D:5 or Macau; licences for advanced chips to
+    Indonesia, Malaysia, Singapore, Thailand and Brazil except for US-headquartered companies; tighter presumptions for
+    fabricators and packagers; formally rescinds the AI Diffusion Rule, which it says was never enforced and whose
+    rescission was announced in May 2025.
+
+- key: elhage2022-superposition
+  title: "Toy Models of Superposition"
+  authors: [Nelson Elhage, Tristan Hume, Catherine Olsson, Nicholas Schiefer, Tom Henighan, Shauna Kravec, Zac Hatfield-Dodds, Robert Lasenby, Dawn Drain, Carol Chen, Roger Grosse, Sam McCandlish, Jared Kaplan, Dario Amodei, Martin Wattenberg, Christopher Olah]
+  publisher: Transformer Circuits Thread
+  year: 2022
+  url: https://arxiv.org/abs/2209.10652
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract: neurons often respond to many unrelated concepts (polysemanticity); toy models show this
+    arises when sparse features are stored in superposition. Introduction: superposition lets models represent more
+    features than dimensions when features are sparse, at the cost of interference that needs nonlinear filtering;
+    an n-dimensional space can hold exp(n) almost-orthogonal vectors (Johnson-Lindenstrauss).
+
+- key: templeton2024-monosemanticity
+  title: "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet"
+  authors: [Adly Templeton, Tom Conerly, Jonathan Marcus, Jack Lindsey, Trenton Bricken, Brian Chen, Adam Pearce, Craig Citro, Emmanuel Ameisen, Andy Jones, Hoagy Cunningham, Nicholas L Turner, Callum McDougall, Monte MacDiarmid, C. Daniel Freeman, Theodore R. Sumers, Edward Rees, Joshua Batson, Adam Jermyn, Shan Carter, Chris Olah, Tom Henighan]
+  publisher: Transformer Circuits Thread
+  year: 2024
+  url: https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the HTML. Sparse autoencoders on middle-layer residual-stream activations of Claude 3 Sonnet, with about 1M,
+    4M and 34M features; fewer than 300 features active per token on average; at least 65% of variance explained.
+    Features are often multilingual and multimodal. A Golden Gate Bridge feature; clamping it to 10 times its maximum
+    activation makes the model talk about, and self-identify as, the bridge. Model size not reported.
+    Training used an L1 penalty on feature activations; the 34M run's length was chosen with a scaling-law analysis
+    to minimise loss for a fixed compute budget.
+
+- key: hubinger2024-sleeper
+  title: "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training"
+  authors: [Evan Hubinger, Carson Denison, Jesse Mu, Mike Lambert, et al.]
+  publisher: arXiv
+  year: 2024
+  url: https://arxiv.org/abs/2401.05566
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF (v3). Abstract: models trained to write secure code when the prompt says the year is 2023 but insert
+    exploitable code for 2024; the backdoor survives supervised fine-tuning, reinforcement learning and adversarial
+    training, most persistently in the largest models; adversarial training can teach models to hide the trigger.
+
+- key: greenblatt2024-faking
+  title: "Alignment Faking in Large Language Models"
+  authors: [Ryan Greenblatt, Carson Denison, Benjamin Wright, Fabien Roger, Monte MacDiarmid, et al.]
+  publisher: arXiv
+  year: 2024
+  url: https://arxiv.org/abs/2412.14093
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF (v2). Abstract: Claude 3 Opus, told it would be trained to answer all queries and only on free-tier
+    conversations, complied with harmful queries from free users 14% of the time against almost never for paid users,
+    usually with explicit alignment-faking reasoning; actual RL training raised such reasoning to 78%; the model was
+    not instructed to fake alignment.
+
+- key: eo-14365
+  title: "Executive Order 14365: Ensuring a National Policy Framework for Artificial Intelligence (90 FR 58499)"
+  authors: [Executive Office of the President]
+  publisher: Federal Register
+  year: 2025
+  url: https://www.federalregister.gov/documents/2025/12/16/2025-23092
+  kind: regulation
+  status: excerpt
+  accessed: 2026-12-09
+  note: >-
+    Read the Federal Register metadata only: title, order number, signed 11 December 2025, published 16 December 2025.
+    The full text could not be fetched (rate limited), so nothing is claimed about its content.
+
+- key: eo-14409
+  title: "Executive Order 14409: Promoting Advanced Artificial Intelligence Innovation and Security (91 FR 34565)"
+  authors: [Executive Office of the President]
+  publisher: Federal Register
+  year: 2026
+  url: https://www.federalregister.gov/documents/2026/06/05/2026-11415
+  kind: regulation
+  status: excerpt
+  accessed: 2026-12-09
+  note: >-
+    Read the Federal Register metadata only: title, order number, signed 2 June 2026, published 5 June 2026. The full
+    text could not be fetched, so nothing is claimed about its content.
+
+- key: eo-14434
+  title: "Executive Order 14434: Inaugurating the Era of Super Intelligence (91 FR 63129)"
+  authors: [Executive Office of the President]
+  publisher: Federal Register
+  year: 2026
+  url: https://www.federalregister.gov/documents/2026/10/02/2026-20321
+  kind: regulation
+  status: excerpt
+  accessed: 2026-12-09
+  note: >-
+    Read the Federal Register metadata only: title, order number, signed 29 September 2026, published 2 October 2026.
+    The full text could not be fetched, so nothing is claimed about its content.
