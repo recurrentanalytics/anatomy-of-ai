@@ -301,3 +301,12 @@ td.num .wbar { max-width: 4rem; }
 tr.current th { color: var(--accent-2); }
 tr.dropped th, tr.dropped td { color: var(--muted); text-decoration: line-through; }
 .att-out { font-size: 0.95rem; }
+
+/* scaling */
+.scaling-chart { width: 100%; height: auto; display: block; margin: 0.5rem 0; }
+.scaling-chart .grid { stroke: var(--line); }
+.scaling-chart .tick { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
+.scaling-chart .iso { fill: none; stroke: var(--accent); stroke-width: 2; }
+.scaling-chart .model-pt { fill: var(--muted); }
+.scaling-chart .opt-pt { fill: var(--green); }
+.scaling-chart .you-pt { fill: var(--accent-2); }

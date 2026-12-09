@@ -29,10 +29,13 @@ export function Stat({ label, children, cite }: { label: string; children: Compo
   );
 }
 
+/** Trim trailing zeros after a decimal point only: '100' stays '100', '2.50' becomes '2.5'. */
+export const trimZeros = (s: string) => (s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s);
+
 export function fmtSI(x: number, unit = '', digits = 3): string {
   if (!isFinite(x)) return String(x);
   const pre: [number, string][] = [[1e24, 'Y'], [1e21, 'Z'], [1e18, 'E'], [1e15, 'P'], [1e12, 'T'], [1e9, 'G'], [1e6, 'M'], [1e3, 'k']];
-  for (const [v, p] of pre) if (Math.abs(x) >= v) return `${(x / v).toPrecision(digits).replace(/\.?0+$/, '')} ${p}${unit}`;
+  for (const [v, p] of pre) if (Math.abs(x) >= v) return `${trimZeros((x / v).toPrecision(digits))} ${p}${unit}`;
   return `${Number(x.toPrecision(digits))} ${unit}`.trim();
 }
 
@@ -40,5 +43,13 @@ export function fmtSci(x: number, digits = 3): string {
   if (x === 0) return '0';
   const e = Math.floor(Math.log10(Math.abs(x)));
   if (e >= -3 && e < 6) return Number(x.toPrecision(digits)).toLocaleString('en-GB', { maximumSignificantDigits: digits });
-  return `${(x / 10 ** e).toPrecision(digits).replace(/\.?0+$/, '')} × 10^${e}`;
+  const m = x / 10 ** e;
+  return `${trimZeros(m.toPrecision(digits))} × 10^${e}`;
+}
+
+/** Counts in words: 280 billion, 1.4 trillion. */
+export function fmtCount(x: number, digits = 3): string {
+  const words: [number, string][] = [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand']];
+  for (const [v, w] of words) if (Math.abs(x) >= v) return `${trimZeros((x / v).toPrecision(digits))} ${w}`;
+  return trimZeros(x.toPrecision(digits));
 }

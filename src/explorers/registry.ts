@@ -292,6 +292,31 @@ const sampling: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- scaling laws
+const CH = 'hoffmann2022-chinchilla';
+const scalingBase = {
+  fit: { E: 1.69, A: 406.4, B: 410.7, alpha: 0.34, beta: 0.28, cite: CH },
+  models: [
+    { label: 'GPT-3', N: 175e9, D: 300e9, cite: 'brown2020-gpt3', left: true },
+    { label: 'Gopher', N: 280e9, D: 300e9, cite: CH },
+    { label: 'Chinchilla', N: 70e9, D: 1.4e12, cite: CH },
+    { label: 'Llama 3 405B', N: 405e9, D: 15.6e12, cite: L3 },
+  ],
+};
+const scaling: ExplorerDef<any> = {
+  title: 'Spending a compute budget',
+  chapter: 'scaling-laws',
+  summary: 'Pick a training budget and a model size. The Chinchilla fit predicts the loss, and the curve shows every other way the same budget could have been split between parameters and tokens.',
+  leavesOut:
+    'The formula was fitted to models trained on one dataset with one tokenizer, so its loss values do not transfer to other models: the dots for GPT-3 and Llama 3 show what the fit predicts, not what those models scored. Of the paper’s three methods, this fitted formula favours the smallest models and the most tokens [@hoffmann2022-chinchilla]. With the rounded constants the paper prints, its optimum also lands at models about a fifth to a quarter smaller than the paper’s own table for this method [@derived]. It also ignores what a model costs to run after training, and assumes every token is fresh, not repeated.',
+  presets: {
+    default: { label: 'Gopher’s budget', caption: 'Gopher spent its budget on a large model and relatively few tokens [@hoffmann2022-chinchilla]. The fit says a smaller model on more data would have reached a lower loss.', params: { ...scalingBase, logC: 23.76, N: 280e9 } },
+    chinchilla: { label: 'Chinchilla', caption: 'Chinchilla used about the same compute with a quarter of the parameters and four times the data, and outperformed Gopher [@hoffmann2022-chinchilla].', params: { ...scalingBase, logC: 23.76, N: 70e9 } },
+    'llama-405b': { label: 'Llama 3 405B', caption: 'Meta chose the size of its largest model with its own scaling-law fits [@llama3-2024], which do not match this formula exactly.', params: { ...scalingBase, logC: 25.58, N: 405e9 } },
+    overtrained: { label: 'Small and long', caption: 'A small model trained on far more tokens than the fit recommends gives up some loss for its budget, but is much cheaper to run afterwards [@assume].', params: { ...scalingBase, logC: 23.86, N: 8e9 } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
@@ -300,6 +325,7 @@ export const explorers: Record<string, ExplorerDef<any>> = {
   tokenizer,
   attention,
   sampling,
+  scaling,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

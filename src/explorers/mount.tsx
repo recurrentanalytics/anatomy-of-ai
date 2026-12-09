@@ -20,6 +20,7 @@ const components: Record<string, () => Promise<{ default: ComponentType<Explorer
   tokenizer: () => import('./Tokenizer.tsx'),
   attention: () => import('./Attention.tsx'),
   sampling: () => import('./Sampling.tsx'),
+  scaling: () => import('./Scaling.tsx'),
 };
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {

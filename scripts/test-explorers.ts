@@ -116,3 +116,30 @@ console.log('tokenizer maths: ok');
   if (share('default') <= 0.5 || share('sharp') <= 0.85) { console.log('FAIL attention captions no longer match presets'); process.exit(1); }
   console.log('attention captions: ok');
 }
+
+// ---------------------------------------------------------------- scaling
+{
+  const { loss, optimum, isoflop } = await import('../src/explorers/scaling-core.ts');
+  const f = explorers.scaling.presets.default.params.fit;
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  // The closed-form optimum is the minimum of the IsoFLOP curve
+  for (const C of [1e20, 5.76e23, 3.8e25]) {
+    const o = optimum(f, C); const best = Math.min(...isoflop(f, C, 1e7, 1e14, 2000).map((q) => q.L));
+    if (Math.abs(o.L - best) > 1e-4 || best < o.L - 1e-9) fail(`scaling optimum at ${C}`);
+  }
+  // The fit ranks Chinchilla below Gopher, as the paper reports
+  if (!(loss(f, 70e9, 1.4e12) < loss(f, 280e9, 300e9))) fail('chinchilla beats gopher under the fit');
+  // Approach 3 Table A3 lists 10B parameters as optimal at 2.46e22 FLOPs. With the rounded published
+  // constants the optimum lands about a quarter smaller; the explorer says so. Pin that known gap.
+  const r = optimum(f, 2.46e22).N / 10e9;
+  if (r < 0.7 || r > 0.85) fail(`scaling gap to table A3 changed: ${r}`);
+  console.log('scaling maths: ok');
+}
+
+// ---------------------------------------------------------------- formatting
+{
+  const { fmtSI, fmtSci, fmtCount } = await import('../src/explorers/ui.tsx');
+  const cases: [string, string][] = [[fmtSI(1e8), '100 M'], [fmtSI(280e9, 'B'), '280 GB'], [fmtSI(2.5e9), '2.5 G'], [fmtSI(1e9), '1 G'], [fmtSci(5.76e23), '5.76 × 10^23'], [fmtSci(1e20), '1 × 10^20'], [fmtCount(280e9), '280 billion'], [fmtCount(1.4e12), '1.4 trillion'], [fmtCount(15.6e12), '15.6 trillion']];
+  for (const [got, want] of cases) if (got !== want) { console.log(`FAIL format: got ${got}, want ${want}`); process.exit(1); }
+  console.log('formatting: ok');
+}

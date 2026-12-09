@@ -93,6 +93,10 @@
     Read the PDF. Section 2.1 and Table 1 (p. 6 to 7): N approximately 12 n_layer d_model squared non-embedding
     parameters (eq. 2.1); C_forward approximately 2N + 2 n_layer n_ctx d_model (eq. 2.2), the second term counting the attention mask (Table 1); p. 7: this context-dependent term is a small fraction when d_model > n_ctx / 12; training compute
     "C approximately 6N floating point operators per training token".
+    p. 4, eqs. 1.1 to 1.3: L(N) = (N_c / N)^0.076 with N_c about 8.8 x 10^13 non-embedding parameters;
+    L(D) = (D_c / D)^0.095 with D_c about 5.4 x 10^13 tokens; loss against compute exponent about 0.050.
+    p. 5, eq. 1.7 and section 6 (eq. 6.1): compute-efficient model size grows as N proportional to C^0.73,
+    with data growing only as about C^0.27 (p. 3). Loss is cross-entropy in nats (p. 6).
 
 - key: hoffmann2022-chinchilla
   title: Training Compute-Optimal Large Language Models
@@ -106,6 +110,16 @@
     Read the PDF. Abstract (p. 1): "for every doubling of model size the number of training tokens should
     also be doubled"; Chinchilla has 70B parameters trained on 1.4 trillion tokens (p. 2). Appendix D.2
     (p. 25): fitted E = 1.69, A = 406.4, B = 410.7, exponents 0.34 (N) and 0.28 (D).
+    Table 2 (p. 7): N_opt proportional to C^a and D_opt to C^b with a = 0.50, 0.49, 0.46 and b = 0.50, 0.51,
+    0.54 for the three approaches. Table 3 (p. 8): compute-optimal 1B parameters with 20.2B tokens, 10B with
+    205.1B, 67B with 1.5T, 175B with 3.7T, 280B with 5.9T, 1T with 21.2T tokens (Approach 1). Table 1 and
+    p. 2: Gopher 280B trained on 300B tokens; Chinchilla uses the same compute as Gopher with 70B parameters
+    and 4x more data, and outperforms Gopher, GPT-3 and others (abstract). Gopher compute 5.76 x 10^23 FLOPs.
+    Section 3.4 (p. 7): all three approaches suggest scaling model size and data in roughly equal proportion;
+    the third (parametric) approach predicts even smaller models being optimal at larger budgets. Table A3
+    (Approach 3): 10B parameters optimal with 410.1B tokens, 67B with 4.1T tokens.
+    p. 3: Kaplan et al. used a fixed number of training tokens and learning rate schedule for all models.
+    Section 3.3: the parametric fit minimises a Huber loss between predicted and observed log loss.
 
 - key: llama3-2024
   title: The Llama 3 Herd of Models
@@ -126,6 +140,11 @@
     54-day snapshot, 419 unexpected, about 78% attributed to confirmed or suspected hardware issues.
     Section 3.4.1 (p. 14): 405B trained with AdamW, peak learning rate 8 x 10^-5, linear warm-up of 8,000
     steps, cosine decay to 8 x 10^-7 over 1,200,000 steps; batch of 4M tokens rising to 8M and then 16M.
+    Section 3.2.1 (pp. 7 to 8): scaling-law runs between 6 x 10^18 and 10^22 FLOPs with models from 40M to 16B
+    parameters; IsoFLOP minima fitted with N*(C) = A C^alpha, (alpha, A) = (0.53, 0.29) for optimal training
+    tokens; extrapolating to 3.8 x 10^25 FLOPs suggests a 402B model on 16.55T tokens; a two-step method
+    predicting benchmark accuracy only slightly underestimated the flagship. p. 2: smaller models trained for
+    much longer than compute-optimal, and perform better than compute-optimal models at the same inference budget.
     Section 3.1 (pp. 4 to 6): data has knowledge until the end of 2023; URL, document (MinHash) and line-level
     de-duplication, removing lines seen more than 6 times per bucket of 30M documents; heuristic and
     model-based quality filters; fasttext language identification into 176 languages. Section 3.1.2 (p. 6):

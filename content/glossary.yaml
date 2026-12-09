@@ -443,3 +443,18 @@
     A way of telling attention where tokens are, by rotating each query and key vector by an angle that depends on its position, so attention scores depend on how far apart two tokens are [@su2021-rope].
   see: [attention]
   home: transformer
+
+- id: compute-optimal
+  term: Compute-optimal
+  aka: [Chinchilla-optimal]
+  short: >-
+    The split of a fixed training budget between model size and training tokens that gives the lowest loss. Hoffmann and colleagues found that parameters and tokens should grow in roughly equal proportion [@hoffmann2022-chinchilla].
+  see: [scaling-law, isoflop]
+  home: scaling-laws
+
+- id: isoflop
+  term: IsoFLOP curve
+  short: >-
+    The loss of models of different sizes all trained with the same amount of compute, so smaller models see more tokens. The bottom of the curve marks the compute-optimal size for that budget [@hoffmann2022-chinchilla].
+  see: [compute-optimal]
+  home: scaling-laws
