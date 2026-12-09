@@ -27,7 +27,8 @@ jobs:
       - run: npm ci
       # Fails on any uncited number, unknown source, term or preset, or dash.
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: |
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "install failed, retry $i"; sleep 15; done; exit 1
       # Every route: console errors, axe audit, offline reload.
       - run: npm run check
       - uses: actions/upload-pages-artifact@v3
