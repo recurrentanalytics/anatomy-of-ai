@@ -157,3 +157,19 @@ console.log('tokenizer maths: ok');
   if (!(Math.abs(s('strong').quality - start.quality) < 0.15)) fail('heavy penalty barely moves');
   console.log('preference tuning: ok');
 }
+
+// ---------------------------------------------------------------- benchmark noise
+{
+  const { se, Phi, flipChance, passAtK } = await import('../src/explorers/evalnoise-core.ts');
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  if (Math.abs(Phi(1.96) - 0.975) > 1e-3 || Math.abs(Phi(0) - 0.5) > 1e-9) fail('normal cdf');
+  if (Math.abs(1.96 * se(0.5, 164) - 0.0765) > 1e-3) fail('humaneval-sized error bar');
+  const P: any = explorers.evalnoise.presets;
+  const f = (id: string) => { const q = P[id].params; return flipChance(q.pa, q.pb, q.n, q.rho).p; };
+  if (f('default') < 0.28 || f('default') > 0.36) fail(`small test flips about a third: ${f('default')}`);
+  if (f('thousand') < 0.1 || f('thousand') > 0.15) fail(`thousand flips about one in eight: ${f('thousand')}`);
+  if (f('large') > 0.001 || f('paired') >= f('thousand')) fail('large and paired');
+  // Chen et al. (2021): pass@k with n samples, c correct; pass@1 is c/n
+  if (Math.abs(passAtK(200, 10, 1) - 0.05) > 1e-12 || Math.abs(passAtK(200, 10, 10) - 0.4085) > 1e-3) fail('pass@k');
+  console.log('benchmark noise: ok');
+}

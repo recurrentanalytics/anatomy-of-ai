@@ -20,6 +20,7 @@ export const DIGIT_ALLOWLIST: RegExp[] = [
   /\b[123]D\b/g, // 2D, 3D
   /\b(?:CUDA|cuBLAS|SM)_?\d+\b/g,
   /\bUTF-(?:8|16|32)\b/g,
+  /\bpass@(?:\d+|k)\b/g,
 ];
 
 const ABBREV = ['e.g.', 'i.e.', 'et al.', 'vs.', 'Fig.', 'approx.', 'cf.', 'U.S.', 'Mr.', 'Dr.', 'No.', 'p.', 'pp.', 'ch.'];

@@ -319,3 +319,10 @@ tr.dropped th, tr.dropped td { color: var(--muted); text-decoration: line-throug
 .pref-quality { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 3; }
 .pref-reward-pt { fill: var(--accent); }
 .pref-quality-pt { fill: var(--amber); }
+
+/* benchmark noise */
+.noise-chart { width: 100%; height: auto; display: block; margin: 0.5rem 0; }
+.noise-chart .grid { stroke: var(--line); }
+.noise-chart .tick { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
+.noise-a { fill: none; stroke: var(--accent); stroke-width: 2; }
+.noise-b { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 3; }

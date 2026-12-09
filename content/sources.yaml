@@ -464,3 +464,76 @@
     Read the abstract. Learns a reward function from human comparisons between pairs of short behaviour
     clips and trains an RL agent on it, solving tasks such as Atari games and simulated robot locomotion
     with feedback on less than one percent of the agent's interactions.
+
+- key: hendrycks2021-mmlu
+  title: Measuring Massive Multitask Language Understanding
+  authors: [Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn Song, Jacob Steinhardt]
+  publisher: ICLR 2021
+  year: 2021
+  url: https://arxiv.org/abs/2009.03300
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract: 57 tasks including elementary mathematics, US history, computer science and law;
+    multiple choice with four options. Section 1: models up to 13B parameters score near random chance, 25%;
+    175B GPT-3 reaches 43.9% few-shot. Section 3: 15,908 questions, of which 14,079 in the test set and 5 per
+    subject for few-shot examples; at least 100 test questions per subject; unspecialised Mechanical Turk
+    workers score 34.5%. Questions were collected by students from freely available sources online, including
+    practice questions for tests such as the GRE.
+
+- key: cobbe2021-gsm8k
+  title: Training Verifiers to Solve Math Word Problems
+  authors: [Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, and others]
+  year: 2021
+  url: https://arxiv.org/abs/2110.14168
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 2: GSM8K has 8.5K grade school maths problems written by people, split into 7.5K
+    training and 1K test problems; each takes between 2 and 8 steps to solve.
+
+- key: chen2021-codex
+  title: Evaluating Large Language Models Trained on Code
+  authors: [Mark Chen, Jerry Tworek, Heewoo Jun, and others]
+  year: 2021
+  url: https://arxiv.org/abs/2107.03374
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract: HumanEval measures functional correctness of programs from docstrings; Codex solves
+    28.8%, GPT-3 0%, GPT-J 11.4%; with 100 samples per problem 70.2% are solved. Section 2: 164 hand-written
+    programming problems with unit tests. Section 2.1: pass@k estimated without bias from n = 200 samples per
+    task, 1 - C(n-c, k) / C(n, k), with a numerically stable script (figure 3).
+
+- key: chiang2024-arena
+  title: "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference"
+  authors: [Wei-Lin Chiang, Lianmin Zheng, Ying Sheng, and others]
+  publisher: ICML 2024
+  year: 2024
+  url: https://arxiv.org/abs/2403.04132
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract and section 1: users ask a question and get answers from two anonymous models, then
+    vote for the better one; over 240K votes from about 90K users. Data description: more than 100 languages, 77% of
+    conversations in English and 5% in Chinese; about 8K votes per model on average. Rankings are fitted with
+    the Bradley-Terry model, with confidence intervals on the coefficients.
+
+- key: miller2024-errorbars
+  title: "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations"
+  authors: [Evan Miller]
+  publisher: Anthropic
+  year: 2024
+  url: https://arxiv.org/abs/2411.00640
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Section 1: recommendations are to report standard errors from the Central Limit Theorem, to
+    cluster standard errors when questions come in related groups, to reduce variance by resampling answers
+    and using next-token probabilities, to compare two models with question-level paired differences, and to
+    use power analysis. Section 2, eq. 2: for right-or-wrong scores the standard error is sqrt(p(1 - p) / n).

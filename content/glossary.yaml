@@ -503,3 +503,24 @@
     When a model finds ways to score highly on a reward that do not reflect what the reward was meant to measure. DeepSeek avoided learned reward models for reasoning partly for this reason [@deepseek-r1-2025].
   see: [reward-model]
   home: post-training
+
+- id: benchmark
+  term: Benchmark
+  short: >-
+    A fixed set of questions or tasks with a scoring rule, used to compare models. MMLU, for example, has 14,079 multiple-choice test questions across 57 subjects [@hendrycks2021-mmlu].
+  see: [contamination, standard-error]
+  home: evaluation
+
+- id: pass-at-k
+  term: pass@k
+  short: >-
+    The chance that at least one of k attempts at a problem is correct, used for code where each attempt can be checked by running tests [@chen2021-codex].
+  see: [benchmark]
+  home: evaluation
+
+- id: standard-error
+  term: Standard error
+  short: >-
+    How far a measured average is likely to be from the true one because only a sample was measured. For a score out of n questions near accuracy p it is about the square root of p(1 - p)/n [@miller2024-errorbars].
+  see: [benchmark]
+  home: evaluation

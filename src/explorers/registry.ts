@@ -342,6 +342,21 @@ const preference: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- benchmark noise
+const evalnoise: ExplorerDef<any> = {
+  title: 'How much a benchmark score can wobble',
+  chapter: 'evaluation',
+  summary: 'Two models with fixed true accuracy, measured on a test of a given size. The curves show how far each measured score can land from the truth, and how often the order comes out wrong.',
+  leavesOut:
+    'This treats each question as an independent draw from a larger pool, the standard assumption behind error bars [@miller2024-errorbars]. It ignores questions that come in related groups, which widens the error bars, and repeated sampling of answers, which can narrow them. It says nothing about whether the benchmark measures what you care about, which is usually the larger problem.',
+  presets: {
+    default: { label: 'A small coding test', caption: 'On a test the size of HumanEval, two models two points apart in true accuracy swap places almost a third of the time [@derived].', params: { n: 164, pa: 0.8, pb: 0.82, rho: 0 } },
+    thousand: { label: 'A thousand questions', caption: 'With a thousand questions the error bars shrink, but a two-point gap still flips about one time in eight [@derived].', params: { n: 1000, pa: 0.8, pb: 0.82, rho: 0 } },
+    large: { label: 'An MMLU-sized test', caption: 'With fourteen thousand questions, a two-point gap is measured reliably.', params: { n: 14079, pa: 0.8, pb: 0.82, rho: 0 } },
+    paired: { label: 'Paired comparison', caption: 'When two models get mostly the same questions right, comparing them question by question cancels much of the noise [@miller2024-errorbars].', params: { n: 1000, pa: 0.8, pb: 0.82, rho: 0.6 } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
@@ -352,6 +367,7 @@ export const explorers: Record<string, ExplorerDef<any>> = {
   sampling,
   scaling,
   preference,
+  evalnoise,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,
