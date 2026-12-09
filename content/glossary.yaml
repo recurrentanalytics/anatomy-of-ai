@@ -458,3 +458,48 @@
     The loss of models of different sizes all trained with the same amount of compute, so smaller models see more tokens. The bottom of the curve marks the compute-optimal size for that budget [@hoffmann2022-chinchilla].
   see: [compute-optimal]
   home: scaling-laws
+
+- id: sft
+  term: Supervised fine-tuning
+  aka: [SFT, instruction tuning]
+  short: >-
+    Continuing to train a pre-trained model on examples of the behaviour you want, such as prompts paired with good answers, with the ordinary next-token loss [@ouyang2022-instructgpt].
+  see: [rlhf]
+  home: post-training
+
+- id: reward-model
+  term: Reward model
+  short: >-
+    A model trained to score responses so that the response people preferred in a comparison gets the higher score. Its score stands in for human judgement during reinforcement learning [@ouyang2022-instructgpt].
+  see: [rlhf, reward-hacking]
+  home: post-training
+
+- id: rlhf
+  term: Reinforcement learning from human feedback
+  aka: [RLHF]
+  short: >-
+    Tuning a model to produce responses that a reward model, trained on human preferences, scores highly, with a penalty for drifting far from the starting model [@ouyang2022-instructgpt].
+  see: [reward-model, dpo, kl-divergence]
+  home: post-training
+
+- id: dpo
+  term: Direct preference optimisation
+  aka: [DPO]
+  short: >-
+    A way of training on preference pairs directly, with a classification-style loss, that reaches the same target as RLHF without a separate reward model or sampling during training [@rafailov2023-dpo].
+  see: [rlhf]
+  home: post-training
+
+- id: kl-divergence
+  term: KL divergence
+  short: >-
+    A measure of how different one probability distribution is from another. In post-training it measures how far the tuned model has moved from the model it started as [@ouyang2022-instructgpt].
+  see: [rlhf]
+  home: post-training
+
+- id: reward-hacking
+  term: Reward hacking
+  short: >-
+    When a model finds ways to score highly on a reward that do not reflect what the reward was meant to measure. DeepSeek avoided learned reward models for reasoning partly for this reason [@deepseek-r1-2025].
+  see: [reward-model]
+  home: post-training

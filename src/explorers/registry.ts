@@ -317,6 +317,31 @@ const scaling: ExplorerDef<any> = {
   },
 };
 
+// ---------------------------------------------------------------- preference tuning
+const prefBase = {
+  prompt: 'My sourdough starter has stopped rising. What should I do?',
+  responses: [
+    { label: 'Short, correct answer', ref: 0.2, reward: 1.0, quality: 1.0 },
+    { label: 'Detailed, correct answer', ref: 0.08, reward: 1.5, quality: 1.5 },
+    { label: 'Vague answer', ref: 0.32, reward: 0, quality: 0 },
+    { label: 'Off-topic ramble', ref: 0.25, reward: -1, quality: -1 },
+    { label: 'Confident but wrong', ref: 0.1, reward: 0.6, quality: -1.5 },
+    { label: 'Long, flattering, little content', ref: 0.05, reward: 2.2, quality: -0.3 },
+  ],
+};
+const preference: ExplorerDef<any> = {
+  title: 'Tuning towards a reward, on a leash',
+  chapter: 'post-training',
+  summary: 'A model chooses among six whole answers. Tuning shifts probability towards answers a reward model scores highly, held back by a penalty for moving far from the starting model.',
+  leavesOut:
+    'Every number here is invented to show the mechanism [@assume]. A real model chooses token by token among astronomically many possible answers, is updated by gradient steps rather than solved exactly, and nobody knows the true quality of its answers; that gap is the whole problem. The exact formula used here is the optimum that RLHF aims for and that DPO trains towards directly [@rafailov2023-dpo].',
+  presets: {
+    default: { label: 'A moderate penalty', caption: 'With a moderate penalty, probability moves towards the good answers and true quality improves.', params: { ...prefBase, logBeta: -0.15 } },
+    weak: { label: 'Almost no penalty', caption: 'With almost no penalty, the model piles onto the answer the reward model overrates. Its score is highest and its true quality is worse than where it started.', params: { ...prefBase, logBeta: -1.3 } },
+    strong: { label: 'A heavy penalty', caption: 'With a heavy penalty, the model barely moves from where it started, so it keeps its flaws.', params: { ...prefBase, logBeta: 1 } },
+  },
+};
+
 export const explorers: Record<string, ExplorerDef<any>> = {
   'tiny-network': tinyNetwork,
   descent: descentExplorer,
@@ -326,6 +351,7 @@ export const explorers: Record<string, ExplorerDef<any>> = {
   attention,
   sampling,
   scaling,
+  preference,
   'number-format': numberFormat,
   'magnitude-ladder': ladder,
   'token-journey': journey,

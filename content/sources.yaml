@@ -145,6 +145,10 @@
     tokens; extrapolating to 3.8 x 10^25 FLOPs suggests a 402B model on 16.55T tokens; a two-step method
     predicting benchmark accuracy only slightly underestimated the flagship. p. 2: smaller models trained for
     much longer than compute-optimal, and perform better than compute-optimal models at the same inference budget.
+    Section 4 (pp. 14 to 16): several rounds of post-training, each supervised fine-tuning then DPO; a reward
+    model trained on human preference data is used for rejection sampling; SFT uses cross-entropy on target
+    tokens with prompt tokens masked, learning rate 10^-5 over 8.5K to 9K steps; DPO with learning rate 10^-5
+    and beta 0.1; PPO explored but DPO needed less compute and performed better. Section 4.2: six rounds.
     Section 3.1 (pp. 4 to 6): data has knowledge until the end of 2023; URL, document (MinHash) and line-level
     de-duplication, removing lines seen more than 6 times per bucket of 30M documents; heuristic and
     model-based quality filters; fasttext language identification into 176 languages. Section 3.1.2 (p. 6):
@@ -370,3 +374,93 @@
     matrix while making self-attention depend explicitly on relative position; dependency decays with
     increasing relative distance. Section 1 (p. 2): key idea is multiplying the context representations by a
     rotation matrix.
+
+- key: ouyang2022-instructgpt
+  title: Training language models to follow instructions with human feedback
+  authors: [Long Ouyang, Jeff Wu, Xu Jiang, and others]
+  publisher: NeurIPS 2022
+  year: 2022
+  url: https://arxiv.org/abs/2203.02155
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract and section 1: outputs of the 1.3B InstructGPT model were preferred to those of
+    175B GPT-3 despite over 100x fewer parameters; 175B InstructGPT preferred to 175B GPT-3 85 ± 3% of the
+    time and to few-shot GPT-3 71 ± 4%; performance regressions on public NLP datasets called an alignment
+    tax. Section 3.1: three steps, supervised fine-tuning on demonstrations, a reward model trained on
+    comparisons, and PPO against the reward model. Section 3.3: SFT data about 13k prompts, RM 33k, PPO 31k.
+    Section 3.4: about 40 contractors. Section 3.5: labelers rank K = 4 to 9 responses; reward model loss
+    -log sigma(r(x, y_w) - r(x, y_l)) (eq. 1); RL objective adds a per-token KL penalty from the SFT model
+    with coefficient beta (eq. 2).
+
+- key: rafailov2023-dpo
+  title: "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
+  authors: [Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning, Chelsea Finn]
+  publisher: NeurIPS 2023
+  year: 2023
+  url: https://arxiv.org/abs/2305.18290
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF. Abstract: RLHF is complex and often unstable; DPO extracts the optimal policy in closed
+    form and trains it with a simple classification loss, without sampling from the model during fine-tuning.
+    Section 4, eq. 4: the optimum of the KL-constrained reward objective is pi_r(y|x) = pi_ref(y|x)
+    exp(r(x,y)/beta) / Z(x); eq. 5 rearranges it so the reward is beta log(pi_r / pi_ref) plus a term that
+    cancels in pairwise preferences.
+
+- key: schulman2017-ppo
+  title: Proximal Policy Optimization Algorithms
+  authors: [John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov]
+  year: 2017
+  url: https://arxiv.org/abs/1707.06347
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the abstract and introduction. A policy-gradient method whose objective clips the probability ratio
+    between new and old policy, a pessimistic estimate that keeps each update from moving the policy too far.
+
+- key: bai2022-cai
+  title: "Constitutional AI: Harmlessness from AI Feedback"
+  authors: [Yuntao Bai, Saurav Kadavath, Sandipan Kundu, Amanda Askell, and others]
+  year: 2022
+  url: https://arxiv.org/abs/2212.08073
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the abstract. Oversight through a list of rules or principles, a "constitution"; a supervised phase in
+    which the model critiques and revises its own responses and is fine-tuned on the revisions, then an RL
+    phase in which a model judges which of two samples is better, called RL from AI Feedback (RLAIF).
+
+- key: deepseek-r1-2025
+  title: "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+  authors: [DeepSeek-AI]
+  year: 2025
+  url: https://arxiv.org/abs/2501.12948
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the PDF, version 2 (January 2026). Section 2: DeepSeek-R1-Zero is trained with reinforcement
+    learning (GRPO) on the DeepSeek-V3 base without supervised fine-tuning first; 16 samples per question
+    with a maximum length of 32,768 tokens. Section 2.2: rule-based accuracy and format rewards, with no
+    neural reward models for reasoning because they are susceptible to reward hacking. Section 2.3 (p. 4):
+    average pass@1 on AIME 2024 rose from 15.6% to 77.9% during RL; Figure 1(b): average response length
+    grows during training. Table 2: an "aha moment" in which the model rethinks mid-answer.
+
+- key: christiano2017-rlhf
+  title: Deep Reinforcement Learning from Human Preferences
+  authors: [Paul F. Christiano, Jan Leike, Tom B. Brown, Miljan Martic, Shane Legg, Dario Amodei]
+  publisher: NeurIPS 2017
+  year: 2017
+  url: https://arxiv.org/abs/1706.03741
+  kind: paper
+  status: checked
+  accessed: 2026-12-09
+  note: >-
+    Read the abstract. Learns a reward function from human comparisons between pairs of short behaviour
+    clips and trains an RL agent on it, solving tasks such as Atari games and simulated robot locomotion
+    with feedback on less than one percent of the agent's interactions.

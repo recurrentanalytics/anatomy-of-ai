@@ -310,3 +310,12 @@ tr.dropped th, tr.dropped td { color: var(--muted); text-decoration: line-throug
 .scaling-chart .model-pt { fill: var(--muted); }
 .scaling-chart .opt-pt { fill: var(--green); }
 .scaling-chart .you-pt { fill: var(--accent-2); }
+
+/* preference tuning */
+.pref-chart { width: 100%; height: auto; display: block; margin: 0.5rem 0; }
+.pref-chart .grid { stroke: var(--line); }
+.pref-chart .tick { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
+.pref-reward { fill: none; stroke: var(--accent); stroke-width: 2; }
+.pref-quality { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 3; }
+.pref-reward-pt { fill: var(--accent); }
+.pref-quality-pt { fill: var(--amber); }

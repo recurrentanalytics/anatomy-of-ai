@@ -143,3 +143,17 @@ console.log('tokenizer maths: ok');
   for (const [got, want] of cases) if (got !== want) { console.log(`FAIL format: got ${got}, want ${want}`); process.exit(1); }
   console.log('formatting: ok');
 }
+
+// ---------------------------------------------------------------- preference tuning
+{
+  const { summary, policy } = await import('../src/explorers/rlhf-core.ts');
+  const P: any = explorers.preference.presets;
+  const rs = P.default.params.responses;
+  const fail = (m: string) => { console.log(`FAIL ${m}`); process.exit(1); };
+  const s = (id: string) => summary(rs, 10 ** P[id].params.logBeta), start = summary(rs, 1e9);
+  if (Math.abs(policy(rs, 1e9)[0] - rs[0].ref) > 1e-6) fail('huge beta keeps the reference policy');
+  if (!(s('default').quality > start.quality + 0.2)) fail('moderate penalty improves true quality');
+  if (!(s('weak').reward > s('default').reward && s('weak').quality < start.quality)) fail('weak penalty: reward up, quality below start');
+  if (!(Math.abs(s('strong').quality - start.quality) < 0.15)) fail('heavy penalty barely moves');
+  console.log('preference tuning: ok');
+}

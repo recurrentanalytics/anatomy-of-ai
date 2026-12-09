@@ -21,6 +21,7 @@ const components: Record<string, () => Promise<{ default: ComponentType<Explorer
   attention: () => import('./Attention.tsx'),
   sampling: () => import('./Sampling.tsx'),
   scaling: () => import('./Scaling.tsx'),
+  preference: () => import('./Preference.tsx'),
 };
 
 function Frame({ name, presetId }: { name: string; presetId: string }) {
